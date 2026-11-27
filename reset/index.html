@@ -1,12 +1,14 @@
-<!doctype html><html lang="en"><head><title>Reset your password — Idyll</title><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><link rel="stylesheet" href="/fonts/fonts.css"><link rel="stylesheet" href="/styles.css?v=2">
+<!doctype html><html lang="en"><head><title>Reset your password — Idyll</title><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><link rel="stylesheet" href="/fonts/fonts.css"><link rel="stylesheet" href="/styles.css?v=3">
 <style>
-main.doc{padding-left:20px;padding-right:20px}
-.reset-card{max-width:440px;margin-top:24px}
+.reset-shell{max-width:520px;margin:0 auto}
+.reset-shell h1{font-size:clamp(32px,4vw,44px);margin-bottom:12px}
+.reset-shell p{color:var(--body)}
+.reset-card{margin-top:24px}
 .reset-card form{display:block}
 .reset-card label{display:block;font-size:15px;font-weight:500;color:var(--ink);margin:0 0 6px}
 .reset-card .field{margin-bottom:16px}
 .reset-card input[type=password],.reset-card input[type=text]{width:100%;min-height:48px;border:1px solid var(--hair);border-radius:14px;padding:0 14px;font:inherit;background:#fff;color:var(--ink)}
-.reset-card input:focus{outline:2px solid var(--accent);outline-offset:1px}
+.reset-card input:focus{outline:2px solid var(--accent-strong);outline-offset:1px}
 .reset-card button{width:100%}
 .reset-card button[disabled]{opacity:.6;cursor:default}
 .reset-card .show{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:400;color:var(--body);margin:-4px 0 18px;min-height:44px;cursor:pointer}
@@ -14,8 +16,8 @@ main.doc{padding-left:20px;padding-right:20px}
 .msg{border-radius:14px;padding:12px 16px;font-size:15px;margin:0 0 16px;background:#F6DDD6;color:var(--dest)}
 [hidden]{display:none!important}
 </style></head><body>
-<header class="wrap"><a class="wordmark" href="/">idyll</a></header>
-<main class="wrap doc">
+<header class="site-head"><div class="wrap-wide"><a class="brand" href="/"><img src="/images/icon.png" width="32" height="32" alt=""><span class="wordmark">idyll</span></a></div></header>
+<main class="doc"><div class="wrap-wide page-head page-body"><div class="reset-shell">
 
 <section id="view-form" hidden>
 <h1>Choose a new password</h1>
@@ -43,8 +45,8 @@ main.doc{padding-left:20px;padding-right:20px}
 </section>
 
 <noscript><h1>Turn on JavaScript</h1><p>This page needs JavaScript to reset your password.</p></noscript>
-</main>
-<footer class="wrap">© 2026 Idyll Social LLC · Houston, Texas · <a href="mailto:support@joinidyll.com">support@joinidyll.com</a><br><a href="/privacy">Privacy Policy</a> · <a href="/terms">Terms of Service</a></footer>
+</div></div></main>
+<footer class="site-foot"><div class="wrap-wide"><a class="brand" href="/"><img src="/images/icon.png" width="24" height="24" alt=""><span class="wordmark">idyll</span></a><span>© 2026 Idyll Social LLC · Houston, Texas · <a href="mailto:support@joinidyll.com">support@joinidyll.com</a></span><nav aria-label="Footer"><a href="/safety">Safety</a><a href="/privacy">Privacy Policy</a><a href="/terms">Terms of Service</a><a href="/support">Support</a></nav></div></footer>
 
 <script>
 (function () {
