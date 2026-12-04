@@ -1,8 +1,17 @@
 // Cloudflare Pages Function: writes waitlist sign-ups to Supabase via the join_waitlist RPC.
 // Env vars (Pages → Settings → Environment variables): SUPABASE_URL, SUPABASE_ANON_KEY.
+// Paused 2026-12-04 (attorney request): while WAITLIST_OPEN is false every POST gets 410
+// before the body is read or the backend is called. Do not restore without new approved wording.
+const WAITLIST_OPEN = false;
 const GENDERS = new Set(["woman", "man", "nonbinary"]);
 
 export async function onRequestPost({ request, env }) {
+  if (!WAITLIST_OPEN) {
+    return new Response("Sign-ups are paused.", {
+      status: 410,
+      headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" }
+    });
+  }
   const form = await request.formData();
   const email = String(form.get("email") || "").trim().toLowerCase();
   const emailOk = email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && email.length <= 254;

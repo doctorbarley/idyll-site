@@ -70,6 +70,8 @@ form.capture input[aria-invalid=true]{border-color:var(--error)}
 .fine{font-size:14px;color:var(--ink-body);text-align:center}
 .err{font-size:15px;color:var(--error);padding-left:20px}
 .err:empty{display:none}
+.paused{margin-top:28px;max-width:460px;background:var(--card);border:1.5px solid var(--hair);border-radius:24px;padding:20px 24px}
+.paused p{font-size:17px;color:var(--ink)}
 
 .shot{margin:0;border-radius:30px;overflow:hidden;background:var(--card);border:1px solid var(--hair);box-shadow:0 30px 60px -28px rgba(36,33,28,.32)}
 .shot img{display:block;width:100%;height:auto}
@@ -112,8 +114,8 @@ form.capture input[aria-invalid=true]{border-color:var(--error)}
 @keyframes rise{from{opacity:.001;transform:translateY(14px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:no-preference){
   html{scroll-behavior:smooth}
-  .hero h1,.lede,.hero form,.hero .shot{animation:rise .7s cubic-bezier(.2,.7,.2,1) both}
-  .lede{animation-delay:.08s}.hero form{animation-delay:.16s}.hero .shot{animation-delay:.22s}
+  .hero h1,.lede,.hero form,.hero .paused,.hero .shot{animation:rise .7s cubic-bezier(.2,.7,.2,1) both}
+  .lede{animation-delay:.08s}.hero form,.hero .paused{animation-delay:.16s}.hero .shot{animation-delay:.22s}
   .js .reveal{opacity:0;transform:translateY(16px);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1)}
   .js .reveal.in{opacity:1;transform:none}
 }
@@ -147,6 +149,8 @@ form.capture input[aria-invalid=true]{border-color:var(--error)}
   <div>
     <h1>The date <em>comes first.</em></h1>
     <p class="lede">Post a date, not a profile. Someone nearby requests to join, you pick, and then you meet the person.</p>
+    <div class="paused" role="status"><p>Idyll is coming to New York City. Pick the date before you see the person. Stay tuned.</p></div>
+    <!-- PAUSED 2026-12-04, attorney request. Do not restore without new approved wording.
     <form class="capture" id="join" method="POST" action="/subscribe" novalidate>
       <fieldset class="opts channel">
         <legend>Send my download link by</legend>
@@ -184,6 +188,7 @@ form.capture input[aria-invalid=true]{border-color:var(--error)}
       <button class="btn" type="submit">Join the NYC waitlist</button>
       <p class="fine">First month of Idyll+ free at launch. iPhone only.</p>
     </form>
+    END PAUSED FORM -->
   </div>
   <div class="drift"><figure class="shot"><img src="/images/discover.webp" width="720" height="1565" alt="Idyll's Discover map of lower Manhattan, showing a date spot for a coffee walk on the High Line." fetchpriority="high"></figure></div>
 </div></section>
@@ -228,8 +233,11 @@ form.capture input[aria-invalid=true]{border-color:var(--error)}
 <section class="again"><div class="wrap reveal">
   <p class="eyebrow">Launching in New York City</p>
   <h2>Meet the plan before the person.</h2>
+  <!-- PAUSED 2026-12-04, attorney request. Do not restore without new approved wording.
   <a class="btn" href="#" id="to-top">Join the NYC waitlist</a>
   <p class="fine">Free to use. First month of Idyll+ free at launch.</p>
+  END PAUSED -->
+
 </div></section>
 </main>
 
@@ -240,8 +248,13 @@ form.capture input[aria-invalid=true]{border-color:var(--error)}
 </div></footer>
 
 <script>
+// Waitlist paused 2026-12-04 (attorney request). While false, the form and
+// to-top code below do nothing; the scroll reveal and drift still run.
+var WAITLIST_OPEN = false;
 (function () {
+  function setupForm() {
   var form = document.getElementById('join');
+  if (!form) return;
   var email = form.querySelector('[name=email]');
   var phone = form.querySelector('[name=phone]');
   var consent = form.querySelector('[name=sms_consent]');
@@ -301,13 +314,18 @@ form.capture input[aria-invalid=true]{border-color:var(--error)}
     btn.removeAttribute('aria-busy');
     btn.textContent = 'Join the NYC waitlist';
   });
+  }
+  if (WAITLIST_OPEN) setupForm();
 
   var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  document.getElementById('to-top').addEventListener('click', function (e) {
-    e.preventDefault();
-    window.scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' });
-  });
+  var toTop = document.getElementById('to-top');
+  if (WAITLIST_OPEN && toTop) {
+    toTop.addEventListener('click', function (e) {
+      e.preventDefault();
+      window.scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' });
+    });
+  }
   var items = document.querySelectorAll('.reveal');
   if (still || !('IntersectionObserver' in window)) {
     items.forEach(function (el) { el.classList.add('in'); });
