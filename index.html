@@ -35,29 +35,10 @@ p{margin:0}
 form.capture{margin-top:28px;display:flex;flex-direction:column;gap:14px;max-width:460px}
 .field{display:flex;flex-direction:column;gap:6px}
 .field-label{font-size:14px;font-weight:500;color:var(--ink-body);padding-left:20px}
-form.capture input[type=email],form.capture input[type=tel]{width:100%;font:inherit;font-size:16px;height:54px;padding:0 20px;border-radius:999px;border:1.5px solid var(--hair);background:var(--card);color:var(--ink);transition:border-color .15s,box-shadow .15s}
+form.capture input[type=email]{width:100%;font:inherit;font-size:16px;height:54px;padding:0 20px;border-radius:999px;border:1.5px solid var(--hair);background:var(--card);color:var(--ink);transition:border-color .15s,box-shadow .15s}
 form.capture input::placeholder{color:#7A7369}
-form.capture input[type=email]:focus,form.capture input[type=tel]:focus{outline:none;border-color:var(--accent-strong);box-shadow:0 0 0 4px var(--accent-soft)}
+form.capture input[type=email]:focus{outline:none;border-color:var(--accent-strong);box-shadow:0 0 0 4px var(--accent-soft)}
 form.capture input[aria-invalid=true]{border-color:var(--error)}
-
-.opts{border:0;margin:0;padding:0;min-width:0}
-.opts legend{font-size:14px;font-weight:500;color:var(--ink-body);padding:0 0 6px 20px}
-.opts-row{display:flex;gap:8px}
-.opt{position:relative;flex:1}
-.gender .opt:last-child{flex:1.3}
-.opt input{position:absolute;opacity:0;width:1px;height:1px}
-.opt span{display:flex;align-items:center;justify-content:center;height:46px;border-radius:999px;border:1.5px solid var(--hair);background:var(--card);color:var(--ink);font-size:15px;cursor:pointer;user-select:none;transition:background .15s,border-color .15s,color .15s,transform .12s}
-.opt span:active{transform:scale(.97)}
-.opt input:checked+span{background:var(--accent-strong);border-color:var(--accent-strong);color:#fff}
-.opt input:focus-visible+span{box-shadow:0 0 0 4px var(--accent-soft)}
-.js form.capture .opts.gender{display:none}
-.js form.capture.engaged .opts.gender{display:block;animation:fadein .25s ease both}
-.panel{display:flex;flex-direction:column;gap:12px}
-.panel[hidden]{display:none}
-.hint{font-size:14px;color:var(--ink-body);padding-left:20px}
-.sms{display:flex;gap:12px;align-items:flex-start;font-size:14px;line-height:1.5;color:var(--ink-body);padding-left:4px;cursor:pointer}
-.sms input{width:22px;height:22px;margin:1px 0 0;accent-color:var(--accent-strong);flex:none}
-.sms a{color:var(--accent-text)}
 
 .age{display:flex;gap:12px;align-items:center;min-height:44px;font-size:16px;padding-left:4px;cursor:pointer}
 .age input{width:22px;height:22px;margin:0;accent-color:var(--accent-strong);flex:none}
@@ -67,11 +48,13 @@ form.capture input[aria-invalid=true]{border-color:var(--error)}
 .btn:active{background:var(--accent-press);transform:scale(.98)}
 .btn:focus-visible{outline:3px solid var(--accent-strong);outline-offset:3px}
 .btn[aria-busy=true]{background:var(--accent-press);cursor:progress}
-.fine{font-size:14px;color:var(--ink-body);text-align:center}
+.notice{font-size:14px;line-height:1.5;color:var(--ink-body);padding-inline:4px}
 .err{font-size:15px;color:var(--error);padding-left:20px}
 .err:empty{display:none}
-.paused{margin-top:28px;max-width:460px;background:var(--card);border:1.5px solid var(--hair);border-radius:24px;padding:20px 24px}
-.paused p{font-size:17px;color:var(--ink)}
+/* Server results (/subscribe redirects to /#join-email, /#join-age or
+   /#join-retry). Shown by :target, so they work without JavaScript. */
+.err.served{display:none}
+.err.served:target{display:block}
 
 .shot{margin:0;border-radius:30px;overflow:hidden;background:var(--card);border:1px solid var(--hair);box-shadow:0 30px 60px -28px rgba(36,33,28,.32)}
 .shot img{display:block;width:100%;height:auto}
@@ -101,7 +84,6 @@ form.capture input[aria-invalid=true]{border-color:var(--error)}
 .again{text-align:center;padding-block:72px 80px}
 .again h2{font-family:var(--display);font-weight:500;font-size:clamp(32px,5vw,50px);line-height:1.1;margin-top:10px}
 .again .btn{display:inline-flex;margin-top:28px;min-width:260px}
-.again .fine{margin-top:14px}
 
 .site-foot{border-top:1px solid var(--oat-deep)}
 .site-foot .wrap{padding-block:28px;display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center;font-size:14px;color:var(--ink-body)}
@@ -110,19 +92,17 @@ form.capture input[aria-invalid=true]{border-color:var(--error)}
 .site-foot nav a{color:var(--ink-body);text-decoration:none;padding-block:6px}
 .site-foot nav a:hover{color:var(--accent-text);text-decoration:underline}
 
-@keyframes fadein{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 @keyframes rise{from{opacity:.001;transform:translateY(14px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:no-preference){
   html{scroll-behavior:smooth}
-  .hero h1,.lede,.hero form,.hero .paused,.hero .shot{animation:rise .7s cubic-bezier(.2,.7,.2,1) both}
-  .lede{animation-delay:.08s}.hero form,.hero .paused{animation-delay:.16s}.hero .shot{animation-delay:.22s}
+  .hero h1,.lede,.hero form,.hero .shot{animation:rise .7s cubic-bezier(.2,.7,.2,1) both}
+  .lede{animation-delay:.08s}.hero form{animation-delay:.16s}.hero .shot{animation-delay:.22s}
   .js .reveal{opacity:0;transform:translateY(16px);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1)}
   .js .reveal.in{opacity:1;transform:none}
 }
 @media (prefers-reduced-motion:reduce){
-  .btn,.opt span{transition:none}
-  .btn:active,.opt span:active{transform:none}
-  .js form.capture.engaged .opts{animation:none}
+  .btn{transition:none}
+  .btn:active{transform:none}
 }
 @media (max-width:900px){
   .steps{grid-template-columns:1fr;gap:56px}
@@ -149,46 +129,21 @@ form.capture input[aria-invalid=true]{border-color:var(--error)}
   <div>
     <h1>The date <em>comes first.</em></h1>
     <p class="lede">Post a date, not a profile. Someone nearby requests to join, you pick, and then you meet the person.</p>
-    <div class="paused" role="status"><p>Idyll is coming to New York City. Pick the date before you see the person. Stay tuned.</p></div>
-    <!-- PAUSED 2026-12-04, attorney request. Do not restore without new approved wording.
-    <form class="capture" id="join" method="POST" action="/subscribe" novalidate>
-      <fieldset class="opts channel">
-        <legend>Send my download link by</legend>
-        <div class="opts-row">
-          <label class="opt"><input type="radio" name="channel" value="text" checked><span>Text</span></label>
-          <label class="opt"><input type="radio" name="channel" value="email"><span>Email</span></label>
-        </div>
-      </fieldset>
-      <div class="panel" data-channel="text">
-        <div class="field">
-          <label class="field-label" for="phone">Mobile number</label>
-          <input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="(212) 555-0134" aria-describedby="phone-hint join-err">
-          <span class="hint" id="phone-hint">US numbers only.</span>
-        </div>
+    <!-- The form collects only what the notice below says: email and the 18+ confirmation.
+         The sign-up page is set by functions/subscribe.js, never by the browser. -->
+    <form class="capture" id="join" method="POST" action="/subscribe">
+      <div class="field">
+        <label class="field-label" for="email">Email</label>
+        <input id="email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="you@email.com" maxlength="254" required aria-describedby="join-err join-notice">
       </div>
-      <div class="panel" data-channel="email">
-        <div class="field">
-          <label class="field-label" for="email">Email</label>
-          <input id="email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="you@email.com" aria-describedby="join-err">
-        </div>
-      </div>
-      <fieldset class="opts gender">
-        <legend>I am (optional)</legend>
-        <div class="opts-row">
-          <label class="opt"><input type="radio" name="gender" value="woman"><span>Woman</span></label>
-          <label class="opt"><input type="radio" name="gender" value="man"><span>Man</span></label>
-          <label class="opt"><input type="radio" name="gender" value="nonbinary"><span>Non-binary</span></label>
-        </div>
-      </fieldset>
       <label class="age"><input type="checkbox" name="age18" value="yes" required> I am 18 or older.</label>
-      <div class="panel" data-channel="text">
-        <label class="sms"><input type="checkbox" name="sms_consent" value="yes"> <span>Text me when Idyll launches. By checking this box you agree to receive one launch text and up to 2 reminder texts from Idyll Social LLC at the number provided. Consent is not a condition of any purchase. Msg &amp; data rates may apply. Reply STOP to opt out, HELP for help. See our <a href="/privacy">Privacy Policy</a>.</span></label>
-      </div>
       <p class="err" id="join-err" role="alert"></p>
-      <button class="btn" type="submit">Join the NYC waitlist</button>
-      <p class="fine">First month of Idyll+ free at launch. iPhone only.</p>
+      <p class="err served" id="join-email" role="alert">Enter your email address.</p>
+      <p class="err served" id="join-age" role="alert">Confirm you're 18 or older.</p>
+      <p class="err served" id="join-retry" role="alert">That didn't go through. Try again in a minute.</p>
+      <button class="btn" type="submit" aria-describedby="join-notice">Join the NYC waitlist</button>
+      <p class="notice" id="join-notice">Join the Idyll NYC email waitlist to receive a launch email from Idyll Social LLC. We record your email address, your confirmation that you are 18 or older, and the page where you signed up. We use this information to manage the waitlist and send the email through our service providers. We remove your active entry when we send the launch email, when you ask to leave, or 12 months after sign-up, whichever comes first. We keep a limited opt-out record as needed to honor your request. To leave or ask a privacy question, email <a class="text-link" href="mailto:support@joinidyll.com">support@joinidyll.com</a>. Email sign-up does not enroll you in texts.</p>
     </form>
-    END PAUSED FORM -->
   </div>
   <div class="drift"><figure class="shot"><img src="/images/discover.webp" width="720" height="1565" alt="Idyll's Discover map of lower Manhattan, showing a date spot for a coffee walk on the High Line." fetchpriority="high"></figure></div>
 </div></section>
@@ -233,11 +188,7 @@ form.capture input[aria-invalid=true]{border-color:var(--error)}
 <section class="again"><div class="wrap reveal">
   <p class="eyebrow">Launching in New York City</p>
   <h2>Meet the plan before the person.</h2>
-  <!-- PAUSED 2026-12-04, attorney request. Do not restore without new approved wording.
-  <a class="btn" href="#" id="to-top">Join the NYC waitlist</a>
-  <p class="fine">Free to use. First month of Idyll+ free at launch.</p>
-  END PAUSED -->
-
+  <a class="btn" href="#join" id="to-form">Join the NYC waitlist</a>
 </div></section>
 </main>
 
@@ -248,63 +199,37 @@ form.capture input[aria-invalid=true]{border-color:var(--error)}
 </div></footer>
 
 <script>
-// Waitlist paused 2026-12-04 (attorney request). While false, the form and
-// to-top code below do nothing; the scroll reveal and drift still run.
-var WAITLIST_OPEN = false;
+// Waitlist form: email and the 18+ confirmation only. Without JavaScript the
+// browser's own required checks run and the server's answers show by :target.
 (function () {
-  function setupForm() {
+  var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var form = document.getElementById('join');
-  if (!form) return;
   var email = form.querySelector('[name=email]');
-  var phone = form.querySelector('[name=phone]');
-  var consent = form.querySelector('[name=sms_consent]');
   var age = form.querySelector('[name=age18]');
   var err = document.getElementById('join-err');
   var btn = form.querySelector('button[type=submit]');
-  var panels = form.querySelectorAll('.panel');
+  form.noValidate = true;
 
-  function channel() { return form.querySelector('[name=channel]:checked').value; }
-  function showChannel() {
-    var c = channel();
-    panels.forEach(function (p) {
-      var on = p.getAttribute('data-channel') === c;
-      p.hidden = !on;
-      p.querySelectorAll('input').forEach(function (i) { i.disabled = !on; });
-    });
+  // Clears the live message and any server message shown through the URL hash.
+  function clearErr() {
+    err.textContent = '';
+    email.removeAttribute('aria-invalid');
+    if (/^#join-(email|age|retry)$/.test(location.hash)) {
+      history.replaceState(null, '', location.pathname + location.search);
+    }
   }
-  form.querySelectorAll('[name=channel]').forEach(function (r) {
-    r.addEventListener('change', function () { showChannel(); clearErr(); engage(); });
-  });
-  showChannel();
-
-  function engage() { form.classList.add('engaged'); }
-  [email, phone].forEach(function (i) {
-    i.addEventListener('focus', engage);
-    i.addEventListener('input', engage);
-    if (i.value) engage();
-  });
-
-  function clearErr() { err.textContent = ''; email.removeAttribute('aria-invalid'); phone.removeAttribute('aria-invalid'); }
-  [email, phone].forEach(function (i) { i.addEventListener('input', clearErr); });
-  [consent, age].forEach(function (i) { i.addEventListener('change', clearErr); });
-
-  if (/[?&]err=1/.test(location.search)) {
-    engage();
-    err.textContent = "That didn't go through. Check your number or email, and confirm you're 18 or older.";
-  }
+  email.addEventListener('input', clearErr);
+  age.addEventListener('change', clearErr);
 
   form.addEventListener('submit', function (e) {
     var msg = '', focusOn = null;
-    var texting = channel() === 'text';
-    if (texting) {
-      var d = phone.value.replace(/\D/g, '');
-      if (!(d.length === 10 || (d.length === 11 && d[0] === '1'))) { msg = 'Enter a US mobile number.'; focusOn = phone; phone.setAttribute('aria-invalid', 'true'); }
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())) {
+    var value = email.value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) || value.length > 254) {
       msg = 'Enter your email address.'; focusOn = email; email.setAttribute('aria-invalid', 'true');
+    } else if (!age.checked) {
+      msg = "Confirm you're 18 or older."; focusOn = age;
     }
-    if (!msg && !age.checked) { msg = "Confirm you're 18 or older."; focusOn = age; }
-    if (!msg && texting && !consent.checked) { msg = 'Tick the box so we can text you.'; focusOn = consent; }
-    if (msg) { e.preventDefault(); err.textContent = msg; focusOn.focus(); return; }
+    if (msg) { e.preventDefault(); clearErr(); err.textContent = msg; focusOn.focus(); return; }
     if (btn.getAttribute('aria-busy') === 'true') { e.preventDefault(); return; }
     btn.setAttribute('aria-busy', 'true');
     btn.textContent = 'Joining…';
@@ -314,18 +239,13 @@ var WAITLIST_OPEN = false;
     btn.removeAttribute('aria-busy');
     btn.textContent = 'Join the NYC waitlist';
   });
-  }
-  if (WAITLIST_OPEN) setupForm();
 
-  var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  var toTop = document.getElementById('to-top');
-  if (WAITLIST_OPEN && toTop) {
-    toTop.addEventListener('click', function (e) {
-      e.preventDefault();
-      window.scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' });
-    });
-  }
+  // Lower button: scroll to the form and put the cursor in the email field.
+  document.getElementById('to-form').addEventListener('click', function (e) {
+    e.preventDefault();
+    form.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' });
+    email.focus({ preventScroll: true });
+  });
   var items = document.querySelectorAll('.reveal');
   if (still || !('IntersectionObserver' in window)) {
     items.forEach(function (el) { el.classList.add('in'); });

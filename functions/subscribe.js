@@ -1,53 +1,52 @@
-// Cloudflare Pages Function: writes waitlist sign-ups to Supabase via the join_waitlist RPC.
+// Cloudflare Pages Function: writes waitlist sign-ups to Supabase via the join_waitlist_site RPC
+// (app repo: supabase/migrations/20261208_waitlist_site.sql).
 // Env vars (Pages → Settings → Environment variables): SUPABASE_URL, SUPABASE_ANON_KEY.
-// Paused 2026-12-04 (attorney request): while WAITLIST_OPEN is false every POST gets 410
-// before the body is read or the backend is called. Do not restore without new approved wording.
-const WAITLIST_OPEN = false;
-const GENDERS = new Set(["woman", "man", "nonbinary"]);
+//
+// Sends only what the notice on the home page names: the email address, the 18+ confirmation
+// and the page where the person signed up. Any other form field is ignored.
+//
+// Answers:
+//   success (new or repeat address)  → /thanks (the same page either way)
+//   bad or missing email             → /#join-email
+//   18+ box not ticked               → /#join-age
+//   backend missing or refused       → /#join-retry ("That didn't go through. Try again in a minute.")
+
+// The page is set here, never by the browser. Each value must be in join_waitlist_site's list.
+// The home page is the only page with the form.
+const SOURCE = "joinidyll.com/";
+
+const back = (request, hash) => Response.redirect(new URL("/#" + hash, request.url), 303);
 
 export async function onRequestPost({ request, env }) {
-  if (!WAITLIST_OPEN) {
-    return new Response("Sign-ups are paused.", {
-      status: 410,
-      headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" }
-    });
+  let form;
+  try {
+    form = await request.formData();
+  } catch {
+    return back(request, "join-email");
   }
-  const form = await request.formData();
+
   const email = String(form.get("email") || "").trim().toLowerCase();
-  const emailOk = email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && email.length <= 254;
-  const age18 = form.get("age18") === "yes";
-  const smsConsent = form.get("sms_consent") === "yes";
-  let phone = null;
-  if (smsConsent) {
-    const digits = String(form.get("phone") || "").replace(/\D/g, "");
-    if (digits.length === 10) phone = "+1" + digits;
-    else if (digits.length === 11 && digits.startsWith("1")) phone = "+" + digits;
-  }
-  if (!age18 || (!emailOk && !phone)) return Response.redirect(new URL("/?err=1", request.url), 303);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) return back(request, "join-email");
+  if (form.get("age18") !== "yes") return back(request, "join-age");
 
-  const g = String(form.get("gender") || "");
+  if (!env.SUPABASE_URL || !env.SUPABASE_ANON_KEY) return back(request, "join-retry");
 
-  if (env.SUPABASE_URL && env.SUPABASE_ANON_KEY) {
-    try {
-      await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/join_waitlist`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          apikey: env.SUPABASE_ANON_KEY,
-          // Legacy anon keys are JWTs and need a bearer header; publishable keys (sb_publishable_...) do not.
-          ...(env.SUPABASE_ANON_KEY.startsWith("eyJ") ? { Authorization: `Bearer ${env.SUPABASE_ANON_KEY}` } : {})
-        },
-        body: JSON.stringify({
-          p_email: emailOk ? email : null,
-          p_gender: GENDERS.has(g) ? g : null,
-          p_phone: phone,
-          p_sms_consent: !!phone,
-          p_source: "joinidyll.com"
-        })
-      });
-    } catch (_) {
-      // Fall through to the thanks page; the user shouldn't see a backend hiccup.
-    }
+  try {
+    const res = await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/join_waitlist_site`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        apikey: env.SUPABASE_ANON_KEY,
+        // Legacy anon keys are JWTs and need a bearer header; publishable keys (sb_publishable_...) do not.
+        ...(env.SUPABASE_ANON_KEY.startsWith("eyJ") ? { Authorization: `Bearer ${env.SUPABASE_ANON_KEY}` } : {})
+      },
+      body: JSON.stringify({ p_email: email, p_age18: true, p_source: SOURCE })
+    });
+    // Never claim a sign-up the database did not take.
+    if (!res.ok) return back(request, "join-retry");
+  } catch {
+    return back(request, "join-retry");
   }
+
   return Response.redirect(new URL("/thanks", request.url), 303);
 }
