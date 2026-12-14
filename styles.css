@@ -38,6 +38,7 @@ h1,h2,h3{font-variant-ligatures:none;text-wrap:balance}
 .prose table{border-collapse:collapse;width:100%;font-size:15px}
 .prose td,.prose th{border-top:1px solid var(--hair);padding:10px 8px;text-align:left;vertical-align:top}
 
+.waitlist-notice{max-width:720px;margin:0 0 28px}
 .notice{background:var(--accentsoft);color:var(--accent-text);border-radius:14px;padding:14px 18px;font-size:15px;line-height:1.5}
 .card{background:var(--cream);border-radius:22px;padding:24px}
 
