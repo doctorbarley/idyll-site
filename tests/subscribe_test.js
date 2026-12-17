@@ -51,7 +51,7 @@ const EMAIL_CASES = [
   { age18: "yes" },
   { email: "a".repeat(250) + "@x.co", age18: "yes" },
   // The Text option on the page, Email chosen: the text fields are ignored.
-  { channel: "email", email: "person@example.com", age18: "yes", phone: "2124550134", state: "NY",
+  { channel: "email", email: "person@example.com", age18: "yes", phone: "3754550134", state: "NY",
     sms_consent: "yes", consent_version: "sms-consent-v1", website: "" },
   { channel: "email", email: "person@example.com", age18: "yes", website: "filled" },
   // A field the email path never reads.
@@ -83,7 +83,7 @@ Deno.test("email path unchanged: an unreadable body goes to #join-email in both"
 
 const ON = { ...ENV, TEXT_SIGNUP_OPEN: "true", SITE_SIGNUP_SECRET: "site-secret" };
 const TEXT = {
-  channel: "text", phone: "(212) 455-0134", state: "NY", age18: "yes", sms_consent: "yes",
+  channel: "text", phone: "(375) 455-0134", state: "NY", age18: "yes", sms_consent: "yes",
   consent_version: "sms-consent-v1", website: "", email: "ignored@example.com",
 };
 const edge = (status, body) => () => Promise.resolve(new Response(JSON.stringify(body), { status }));
@@ -105,7 +105,7 @@ Deno.test("text: success → /thanks/text; the Edge Function gets only the text 
   assertEquals(c.url, "https://proj.supabase.co/functions/v1/waitlist-text-signup");
   assertEquals(c.headers["x-idyll-site-secret"], "site-secret");
   assertEquals(JSON.parse(c.body), {
-    phone: "+12124550134", state: "NY", age18: true, sms_consent: true,
+    phone: "+13754550134", state: "NY", age18: true, sms_consent: true,
     consent_version: "sms-consent-v1", form_url: "https://joinidyll.com/",
   });
 });
@@ -162,11 +162,11 @@ Deno.test("text: no secret or URL configured → retry, no call", async () => {
 });
 
 Deno.test("text: usDigits", () => {
-  assertEquals(current.usDigits("+1 (212) 455-0134"), "+12124550134");
-  assertEquals(current.usDigits("212.455.0134"), "+12124550134");
-  assertEquals(current.usDigits("12124550134"), "+12124550134");
-  assertEquals(current.usDigits("212455013"), null);
-  assertEquals(current.usDigits("22124550134"), null);
-  assertEquals(current.usDigits("212-455-0134x2"), null);
+  assertEquals(current.usDigits("+1 (375) 455-0134"), "+13754550134");
+  assertEquals(current.usDigits("375.455.0134"), "+13754550134");
+  assertEquals(current.usDigits("13754550134"), "+13754550134");
+  assertEquals(current.usDigits("375455013"), null);
+  assertEquals(current.usDigits("23754550134"), null);
+  assertEquals(current.usDigits("375-455-0134x2"), null);
   assertEquals(current.usDigits(null), null);
 });
