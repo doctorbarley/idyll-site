@@ -1,15 +1,32 @@
-// Cloudflare Pages Function: writes waitlist sign-ups to Supabase via the join_waitlist_site RPC
-// (app repo: supabase/migrations/20261208_waitlist_site.sql).
-// Env vars (Pages → Settings → Environment variables): SUPABASE_URL, SUPABASE_ANON_KEY.
+// Cloudflare Pages Function: writes waitlist sign-ups to Supabase.
 //
-// Sends only what the notice on the home page names: the email address, the 18+ confirmation
-// and the page where the person signed up. Any other form field is ignored.
+// Email (channel absent or "email"): the join_waitlist_site RPC
+// (app repo: supabase/migrations/20261208_waitlist_site.sql). Sends only what the notice on the
+// home page names: the email address, the 18+ confirmation and the page where the person
+// signed up. Any other form field is ignored. This path is unchanged by text sign-up
+// (tests/subscribe_test.js runs it against the main@b637822 copy in tests/fixtures/).
+//
+// Text (channel = "text"): only while TEXT_SIGNUP_OPEN is exactly "true". Reads only the text
+// fields (phone, state, age18, sms_consent, consent_version, and the empty "website" trap) and
+// passes them to the waitlist-text-signup Edge Function with the shared secret. Otherwise
+// nothing is stored.
+//
+// Env vars (Pages → Settings → Variables and Secrets): SUPABASE_URL, SUPABASE_ANON_KEY,
+// TEXT_SIGNUP_OPEN (plain, "true" to open), SITE_SIGNUP_SECRET (secret; text sign-up only).
 //
 // Answers:
 //   success (new or repeat address)  → /thanks (the same page either way)
 //   bad or missing email             → /#join-email
 //   18+ box not ticked               → /#join-age
 //   backend missing or refused       → /#join-retry ("That didn't go through. Try again in a minute.")
+// Text answers:
+//   stored (new, repeat, or blocked by an earlier STOP) → /thanks/text (the same page each time)
+//   "Another state"                  → /#join-other-state
+//   number not a U.S. mobile number  → /#join-phone
+//   no state chosen                  → /#join-state
+//   18+ box not ticked               → /#join-age
+//   consent box not ticked           → /#join-sms
+//   switch off, limits, test mode, backend trouble → /#join-retry
 
 // The page is set here, never by the browser. Each value must be in join_waitlist_site's list.
 // The home page is the only page with the form.
@@ -24,6 +41,8 @@ export async function onRequestPost({ request, env }) {
   } catch {
     return back(request, "join-email");
   }
+
+  if (form.get("channel") === "text") return textSignup(request, env, form);
 
   const email = String(form.get("email") || "").trim().toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) return back(request, "join-email");
@@ -49,4 +68,74 @@ export async function onRequestPost({ request, env }) {
   }
 
   return Response.redirect(new URL("/thanks", request.url), 303);
+}
+
+// ---------------------------------------------------------------------------------------------
+// Text sign-up
+// ---------------------------------------------------------------------------------------------
+
+// The consent wording on the page (sms_consent_wordings in the app repo). A page served before
+// a wording change posts the old version and is sent back to try again.
+export const CONSENT_VERSION = "sms-consent-v1";
+// The form's address, recorded with each opt-in. Set here, never by the browser.
+export const TEXT_FORM_URL = "https://joinidyll.com/";
+
+// Light check only: 10 digits, or 11 starting with 1. The Edge Function applies the full U.S.
+// mobile rules and answers "phone" if they fail.
+export function usDigits(value) {
+  const v = String(value || "").trim();
+  if (v.length === 0 || v.length > 40 || !/^\+?[0-9().\-\s]+$/.test(v)) return null;
+  let d = v.replace(/\D/g, "");
+  if (d.length === 11 && d.startsWith("1")) d = d.slice(1);
+  return d.length === 10 ? "+1" + d : null;
+}
+
+const thanksText = (request) => Response.redirect(new URL("/thanks/text", request.url), 303);
+
+async function textSignup(request, env, form) {
+  // Switch off or unset: nothing is stored.
+  if (env.TEXT_SIGNUP_OPEN !== "true") return back(request, "join-retry");
+
+  // The hidden trap field: people never fill it in. Looks like success; nothing is sent on.
+  if (String(form.get("website") || "") !== "") return thanksText(request);
+
+  const state = form.get("state");
+  if (state === "other") return back(request, "join-other-state");
+  const phone = usDigits(form.get("phone"));
+  if (!phone) return back(request, "join-phone");
+  if (state !== "NY") return back(request, "join-state");
+  if (form.get("age18") !== "yes") return back(request, "join-age");
+  if (form.get("sms_consent") !== "yes") return back(request, "join-sms");
+  if (form.get("consent_version") !== CONSENT_VERSION) return back(request, "join-retry");
+
+  if (!env.SUPABASE_URL || !env.SITE_SIGNUP_SECRET) return back(request, "join-retry");
+
+  try {
+    const res = await fetch(`${env.SUPABASE_URL}/functions/v1/waitlist-text-signup`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-idyll-site-secret": env.SITE_SIGNUP_SECRET },
+      body: JSON.stringify({
+        phone,
+        state: "NY",
+        age18: true,
+        sms_consent: true,
+        consent_version: CONSENT_VERSION,
+        form_url: TEXT_FORM_URL
+      })
+    });
+    if (res.status === 200) return thanksText(request);
+    if (res.status === 422) {
+      let error = "";
+      try {
+        error = (await res.json()).error;
+      } catch {
+        error = "";
+      }
+      const hash = { phone: "join-phone", state: "join-state", age: "join-age", consent: "join-sms" }[error];
+      return back(request, hash || "join-retry");
+    }
+    return back(request, "join-retry");
+  } catch {
+    return back(request, "join-retry");
+  }
 }

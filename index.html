@@ -56,6 +56,29 @@ form.capture input[aria-invalid=true]{border-color:var(--error)}
 .err.served{display:none}
 .err.served:target{display:block}
 
+/* Text sign-up. These rules only apply when functions/_middleware.js
+   unwraps the template blocks marked data-text-signup (TEXT_SIGNUP_OPEN is
+   "true"); otherwise nothing they select is on the page. Copied from
+   /waitlist/text-preview/ (the screen the carrier reviewed). */
+form.capture input[type=tel],form.capture select{width:100%;font:inherit;font-size:16px;height:54px;padding:0 20px;border-radius:999px;border:1.5px solid var(--hair);background-color:var(--card);color:var(--ink)}
+form.capture select{-webkit-appearance:none;appearance:none;padding-right:48px;background-image:linear-gradient(45deg,transparent 50%,#5F594F 50%),linear-gradient(135deg,#5F594F 50%,transparent 50%);background-position:right 27px center,right 21px center;background-size:6px 6px,6px 6px;background-repeat:no-repeat}
+form.capture input[type=tel]:focus,form.capture select:focus{outline:none;border-color:var(--accent-strong);box-shadow:0 0 0 4px var(--accent-soft)}
+form.capture .opts{border:0;margin:0;padding:0;min-width:0}
+form.capture .opts legend{font-size:14px;font-weight:500;color:var(--ink-body);padding:0 0 6px 20px}
+form.capture .opts-row{display:flex;gap:8px}
+form.capture .opt{position:relative;flex:1}
+form.capture .opt input{position:absolute;opacity:0;width:1px;height:1px}
+form.capture .opt span{display:flex;align-items:center;justify-content:center;height:46px;border-radius:999px;border:1.5px solid var(--hair);background:var(--card);color:var(--ink);font-size:15px;cursor:pointer;user-select:none}
+form.capture .opt input:checked+span{background:var(--accent-strong);border-color:var(--accent-strong);color:#fff}
+form.capture .opt input:focus-visible+span{box-shadow:0 0 0 4px var(--accent-soft)}
+form.capture .hint{font-size:14px;color:var(--ink-body);padding-left:20px}
+form.capture .sms{display:flex;gap:12px;align-items:flex-start;font-size:14px;line-height:1.5;color:var(--ink-body);padding-left:4px;cursor:pointer}
+form.capture .sms input{width:22px;height:22px;margin:1px 0 0;accent-color:var(--accent-strong);flex:none}
+form.capture .sms a{color:var(--accent-text)}
+form.capture .hp{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+form.capture:has(#channel-text:checked) .email-only{display:none}
+form.capture:has(#channel-email:checked) .text-only{display:none}
+
 .shot{margin:0;border-radius:30px;overflow:hidden;background:var(--card);border:1px solid var(--hair);box-shadow:0 30px 60px -28px rgba(36,33,28,.32)}
 .shot img{display:block;width:100%;height:auto}
 .drift{will-change:transform}
@@ -129,20 +152,52 @@ form.capture input[aria-invalid=true]{border-color:var(--error)}
   <div>
     <h1>The date <em>comes first.</em></h1>
     <p class="lede">Post a date, not a profile. Someone nearby requests to join, you pick, and then you meet the person.</p>
-    <!-- The form collects only what the notice below says: email and the 18+ confirmation.
+    <!-- Email sign-up collects only what the notice below says: email and the 18+ confirmation.
+         Text sign-up is in the three template blocks marked data-text-signup: inert (not shown, not sent)
+         unless functions/_middleware.js unwraps them, which it does only while the Cloudflare
+         setting TEXT_SIGNUP_OPEN is "true". The consent box is the attorney's text, identical to
+         /waitlist/text-preview/ and legal/sms/v1/ (checked by tests/check_site.py).
          The sign-up page is set by functions/subscribe.js, never by the browser. -->
     <form class="capture" id="join" method="POST" action="/subscribe">
-      <div class="field">
+      <template data-text-signup><fieldset class="opts channel">
+    <legend>Sign up by</legend>
+    <div class="opts-row">
+      <label class="opt"><input type="radio" name="channel" value="email" id="channel-email" checked><span>Email</span></label>
+      <label class="opt"><input type="radio" name="channel" value="text" id="channel-text"><span>Text</span></label>
+    </div>
+  </fieldset></template>
+      <div class="field email-only">
         <label class="field-label" for="email">Email</label>
         <input id="email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="you@email.com" maxlength="254" required aria-describedby="join-err join-notice">
       </div>
+      <template data-text-signup><div class="field text-only">
+    <label class="field-label" for="phone">Mobile number</label>
+    <input id="phone" name="phone" type="tel" autocomplete="off" inputmode="tel" placeholder="(212) 555-0134" aria-describedby="phone-hint">
+    <span class="hint" id="phone-hint">U.S. numbers only.</span>
+  </div>
+  <div class="field text-only">
+    <label class="field-label" for="state">State of residence</label>
+    <select id="state" name="state" aria-describedby="state-hint">
+      <option value="" selected disabled>Select</option>
+      <option value="NY">New York</option>
+      <option value="other">Another state</option>
+    </select>
+    <span class="hint" id="state-hint">Text sign-up is for New York residents only.</span>
+  </div></template>
       <label class="age"><input type="checkbox" name="age18" value="yes" required> I am 18 or older.</label>
       <p class="err" id="join-err" role="alert"></p>
       <p class="err served" id="join-email" role="alert">Enter your email address.</p>
       <p class="err served" id="join-age" role="alert">Confirm you're 18 or older.</p>
       <p class="err served" id="join-retry" role="alert">That didn't go through. Try again in a minute.</p>
+      <template data-text-signup><p class="err served" id="join-phone" role="alert">Enter a U.S. mobile number.</p>
+      <p class="err served" id="join-state" role="alert">Select your state of residence.</p>
+      <p class="err served" id="join-other-state" role="alert">Text sign-up is for New York residents only. You can sign up by email instead.</p>
+      <p class="err served" id="join-sms" role="alert">Check the box to agree to texts, or sign up by email.</p>
+      <label class="sms text-only"><input type="checkbox" name="sms_consent" value="yes"> <span id="sms-consent-text">By checking this box and submitting, I electronically sign and agree that Idyll Social LLC may use an automatic telephone dialing system to send me one sign-up confirmation, one NYC launch announcement and at most one download reminder at the mobile number I entered. I authorize Idyll to share my number with its messaging provider and carriers to deliver these texts. Consent is optional and is not required to join the waitlist or make a purchase. Message and data rates may apply. Reply STOP to opt out or HELP for help. See our <a href="/waitlist/privacy">Privacy Policy</a> and <a href="/waitlist/terms">Terms</a>.</span></label>
+      <input type="hidden" name="consent_version" value="sms-consent-v1">
+      <div class="hp" aria-hidden="true"><label>Leave this empty <input type="text" name="website" value="" tabindex="-1" autocomplete="off"></label></div></template>
       <button class="btn" type="submit" aria-describedby="join-notice">Join the NYC waitlist</button>
-      <p class="notice" id="join-notice">Join the Idyll NYC email waitlist to receive a launch email from Idyll Social LLC. We record your email address, your confirmation that you are 18 or older, and the page where you signed up. We use this information to manage the waitlist and send the email through our service providers. We remove your active entry when we send the launch email, when you ask to leave, or 12 months after sign-up, whichever comes first. We keep a limited opt-out record as needed to honor your request. To leave or ask a privacy question, email <a class="text-link" href="mailto:support@joinidyll.com">support@joinidyll.com</a>. Email sign-up does not enroll you in texts.</p>
+      <p class="notice email-only" id="join-notice">Join the Idyll NYC email waitlist to receive a launch email from Idyll Social LLC. We record your email address, your confirmation that you are 18 or older, and the page where you signed up. We use this information to manage the waitlist and send the email through our service providers. We remove your active entry when we send the launch email, when you ask to leave, or 12 months after sign-up, whichever comes first. We keep a limited opt-out record as needed to honor your request. To leave or ask a privacy question, email <a class="text-link" href="mailto:support@joinidyll.com">support@joinidyll.com</a>. Email sign-up does not enroll you in texts.</p>
     </form>
   </div>
   <div class="drift"><figure class="shot"><img src="/images/discover.webp" width="720" height="1565" alt="Idyll's Discover map of lower Manhattan, showing a date spot for a coffee walk on the High Line." fetchpriority="high"></figure></div>
@@ -199,8 +254,11 @@ form.capture input[aria-invalid=true]{border-color:var(--error)}
 </div></footer>
 
 <script>
-// Waitlist form: email and the 18+ confirmation only. Without JavaScript the
-// browser's own required checks run and the server's answers show by :target.
+// Waitlist form. Email: email and the 18+ confirmation. Text (only when the
+// Text option is on the page, i.e. functions/_middleware.js has unwrapped
+// it): mobile number, state, 18+ and the separate consent box. Without
+// JavaScript the browser's own checks run and the server's answers show by
+// :target. The server reads only the chosen channel's fields.
 (function () {
   var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var form = document.getElementById('join');
@@ -208,26 +266,65 @@ form.capture input[aria-invalid=true]{border-color:var(--error)}
   var age = form.querySelector('[name=age18]');
   var err = document.getElementById('join-err');
   var btn = form.querySelector('button[type=submit]');
+  // Null unless the Text option is on the page.
+  var textChoice = document.getElementById('channel-text');
+  var phone = form.querySelector('[name=phone]');
+  var state = form.querySelector('[name=state]');
+  var sms = form.querySelector('[name=sms_consent]');
   form.noValidate = true;
+
+  function isText() { return !!textChoice && textChoice.checked; }
+
+  // A server answer about the Text fields: show the Text option again.
+  if (textChoice && /^#join-(phone|state|other-state|sms)$/.test(location.hash)) {
+    textChoice.checked = true;
+  }
 
   // Clears the live message and any server message shown through the URL hash.
   function clearErr() {
     err.textContent = '';
     email.removeAttribute('aria-invalid');
-    if (/^#join-(email|age|retry)$/.test(location.hash)) {
+    if (phone) phone.removeAttribute('aria-invalid');
+    if (/^#join-(email|age|retry|phone|state|other-state|sms)$/.test(location.hash)) {
       history.replaceState(null, '', location.pathname + location.search);
     }
   }
   email.addEventListener('input', clearErr);
   age.addEventListener('change', clearErr);
+  if (textChoice) {
+    form.querySelectorAll('[name=channel]').forEach(function (r) { r.addEventListener('change', clearErr); });
+    phone.addEventListener('input', clearErr);
+    state.addEventListener('change', clearErr);
+    sms.addEventListener('change', clearErr);
+  }
+
+  function usDigits(v) {
+    var d = v.replace(/\D/g, '');
+    if (d.length === 11 && d.charAt(0) === '1') d = d.slice(1);
+    return v.length <= 40 && /^\+?[0-9().\-\s]+$/.test(v) && d.length === 10;
+  }
 
   form.addEventListener('submit', function (e) {
     var msg = '', focusOn = null;
-    var value = email.value.trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) || value.length > 254) {
-      msg = 'Enter your email address.'; focusOn = email; email.setAttribute('aria-invalid', 'true');
-    } else if (!age.checked) {
-      msg = "Confirm you're 18 or older."; focusOn = age;
+    if (isText()) {
+      if (state.value === 'other') {
+        msg = 'Text sign-up is for New York residents only. You can sign up by email instead.'; focusOn = state;
+      } else if (!usDigits(phone.value.trim())) {
+        msg = 'Enter a U.S. mobile number.'; focusOn = phone; phone.setAttribute('aria-invalid', 'true');
+      } else if (state.value !== 'NY') {
+        msg = 'Select your state of residence.'; focusOn = state;
+      } else if (!age.checked) {
+        msg = "Confirm you're 18 or older."; focusOn = age;
+      } else if (!sms.checked) {
+        msg = 'Check the box to agree to texts, or sign up by email.'; focusOn = sms;
+      }
+    } else {
+      var value = email.value.trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) || value.length > 254) {
+        msg = 'Enter your email address.'; focusOn = email; email.setAttribute('aria-invalid', 'true');
+      } else if (!age.checked) {
+        msg = "Confirm you're 18 or older."; focusOn = age;
+      }
     }
     if (msg) { e.preventDefault(); clearErr(); err.textContent = msg; focusOn.focus(); return; }
     if (btn.getAttribute('aria-busy') === 'true') { e.preventDefault(); return; }
@@ -238,13 +335,16 @@ form.capture input[aria-invalid=true]{border-color:var(--error)}
   window.addEventListener('pageshow', function () {
     btn.removeAttribute('aria-busy');
     btn.textContent = 'Join the NYC waitlist';
+    // Text option on the page: boxes start unchecked every time, including
+    // when Safari restores the page from its back-forward cache.
+    if (textChoice) { age.checked = false; sms.checked = false; }
   });
 
-  // Lower button: scroll to the form and put the cursor in the email field.
+  // Lower button: scroll to the form and put the cursor in the first field.
   document.getElementById('to-form').addEventListener('click', function (e) {
     e.preventDefault();
     form.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' });
-    email.focus({ preventScroll: true });
+    (isText() ? phone : email).focus({ preventScroll: true });
   });
   var items = document.querySelectorAll('.reveal');
   if (still || !('IntersectionObserver' in window)) {
