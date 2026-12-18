@@ -8,7 +8,11 @@ is true, so the pages cannot go live by accident:
   - legal/manifest.txt is not frozen, or its checksum for terms/1.0
     does not match the file;
   - /terms and /terms/1.0 do not carry the same legal text while 1.0
-    is the current version.
+    is the current version;
+  - a waitlist page (/waitlist/terms, /waitlist/privacy) does not carry
+    exactly one of the two allowed notices, outside the legal text: the
+    "off" notice (text sign-up closed; the static files) or the "on"
+    notice (functions/_middleware.js while TEXT_SIGNUP_OPEN is "true").
 
 Run from anywhere:
     python3 -I ~/Documents/idyll-site/legal/check.py
@@ -27,6 +31,10 @@ PLACEHOLDERS = {
     "privacy/index.html": "[insert date when published]",
 }
 LEGAL_PAGES = ["terms/index.html", "terms/1.0/index.html", "privacy/index.html", "safety/index.html"]
+WAITLIST_PAGES = ["waitlist/terms/index.html", "waitlist/privacy/index.html"]
+NOTICE_OFF = ("Idyll has not launched. This page applies to the joinidyll.com waitlist. "
+              "Only email sign-up is currently open.")
+NOTICE_ON = "Idyll has not launched. This page applies to the joinidyll.com waitlist."
 
 
 def read(rel):
@@ -57,6 +65,14 @@ def main():
 
     if legal_text(read("terms/index.html")) != legal_text(read("terms/1.0/index.html")):
         failures.append("terms/index.html and terms/1.0/index.html carry different legal text")
+
+    for rel in WAITLIST_PAGES:
+        page = read(rel)
+        notices = re.findall(r'<p class="notice waitlist-notice" role="note">(.*?)</p>', page, re.S)
+        if len(notices) != 1 or notices[0] not in (NOTICE_OFF, NOTICE_ON):
+            failures.append("%s: notice %r is not exactly one of the two allowed notices" % (rel, notices))
+        elif notices[0] in legal_text(page):
+            failures.append("%s: the notice is inside the legal text" % rel)
 
     if failures:
         print("NOT READY TO PUBLISH")

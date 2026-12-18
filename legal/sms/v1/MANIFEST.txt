@@ -1,0 +1,13 @@
+version: sms-consent-v1
+status: frozen
+frozen: 2026-12-16
+source: /waitlist/text-preview/ at idyll-site commit b637822 (the screen the carrier reviewed)
+consent text: consent.txt, 558 characters, sha256 d840254dfd2cdc39aaf7f2e0891e5b6b4bb855d0962dee9cd210263765407448
+consent markup (inner HTML of #sms-consent-text): sha256 885d6634efda6d7ba6c96b20190421b8d40e759f1a769c8ac236d82340a71b5f
+database: sms_consent_wordings row sms-consent-v1 (app repo supabase/migrations/20261220_waitlist_text.sql) carries the same text and both hashes
+
+index.html sha256:a0f4854fec0356582f05fb6bd6ebfc51e4e14f05476582c7526d1c09a8ddd8bc
+opt-in-375.png sha256:99024dc205dc342912762e0acc8b81c1719f02d23286f8faefd0f86bbfd1a6d2
+opt-in-1280.png sha256:44d1708b0ff24634ce50c36bbf52b594baeb08c1e517f7ff26d4e99a62e1e8b1
+styles.css sha256:6fc5cc1082da8febd3d3eaf6321f241e87d88d39933936c6c873c7613a7b10d6
+consent.txt sha256:d840254dfd2cdc39aaf7f2e0891e5b6b4bb855d0962dee9cd210263765407448

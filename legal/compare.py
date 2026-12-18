@@ -56,10 +56,15 @@ WAITLIST_PAGES = [
     ("/waitlist/privacy/", "Idyll_NYC_Waitlist_Privacy_Policy.docx"),
 ]
 
-# The one sentence allowed on a waitlist page besides the Word text.
-# Typed here from the brief, not imported from build.py.
+# The one notice allowed on a waitlist page besides the Word text: the
+# "off" notice (static files, text sign-up closed) or the "on" notice
+# (served by functions/_middleware.js while TEXT_SIGNUP_OPEN is "true";
+# placeholder wording awaiting the attorney). Typed here from the brief,
+# not imported from build.py or the middleware.
 WAITLIST_NOTICE = ("Idyll has not launched. This page applies to the joinidyll.com waitlist. "
                    "Only email sign-up is currently open.")
+WAITLIST_NOTICE_TEXT_OPEN = "Idyll has not launched. This page applies to the joinidyll.com waitlist."
+WAITLIST_NOTICES = (WAITLIST_NOTICE, WAITLIST_NOTICE_TEXT_OPEN)
 
 BOLD_STYLES = {"Title", "Heading1", "Tablelabel", "Tableheader", "Requirednotice"}
 NOTICE_STYLES = {"Requirednotice"}
@@ -289,14 +294,17 @@ def words(lines):
 
 def waitlist(args):
     ok = True
-    notice = norm(WAITLIST_NOTICE)
     for path, docx in WAITLIST_PAGES:
         url = args.base.rstrip("/") + path
         word = word_model(os.path.join(args.source, docx), approved=False)
         legal = page_model(url, "markers")
         whole = page_model(url, "main")
+        # Either allowed notice; the page's first line says which one is served.
+        first = whole["lines"][0] if whole["lines"] else ""
+        notice = next((norm(n) for n in WAITLIST_NOTICES if norm(n) == first), norm(WAITLIST_NOTICE))
         expected = [notice] + word["lines"]
         print("%s (%s)" % (path, docx))
+        print("  notice: %s" % ("text sign-up open" if notice == norm(WAITLIST_NOTICE_TEXT_OPEN) else "email only"))
         print("  words: Word file %d; notice %d; page legal text %d; page <main> text %d (expected %d)"
               % (words(word["lines"]), len(notice.split()), words(legal["lines"]), words(whole["lines"]),
                  words(expected)))
@@ -304,7 +312,7 @@ def waitlist(args):
               % (len(word["lines"]), len(whole["lines"]), len(expected)))
         ok &= report(path, word["lines"], legal["lines"], "legal-marker text = Word text")
         ok &= report(path, expected, whole["lines"], "<main> text = notice + Word text, nothing else")
-        in_legal = any(notice in l for l in legal["lines"])
+        in_legal = any(norm(n) in l for n in WAITLIST_NOTICES for l in legal["lines"])
         print("  notice outside the legal text: %s" % ("no, DIFFERS" if in_legal else "yes"))
         ok &= not in_legal
         ok &= report(path, word["bold"], whole["bold"], "bold phrases (%d)" % len(word["bold"]))

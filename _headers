@@ -1,0 +1,6 @@
+/tests/*
+  X-Robots-Tag: noindex
+/legal/*
+  X-Robots-Tag: noindex
+/thanks/text
+  X-Robots-Tag: noindex
