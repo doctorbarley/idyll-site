@@ -13,6 +13,7 @@ Static site for Idyll (Idyll Social LLC). Hosted on Cloudflare Pages from this r
 - `functions/_middleware.js` — the text sign-up switch
 - `deletion/` — the deletion link page (`https://joinidyll.com/deletion#<token>`, noindex). `status.js` reads the token from the fragment, removes it from the address bar, posts it to `/deletion-status` and shows the answer (textContent only). Its wording is placeholder, awaiting the attorney
 - `functions/deletion-status.js` — POST only. Checks the token is 43 base64url characters (else answers as an expired link), forwards `{ token }` to the backend's deletion-status function using the same backend URL setting as `subscribe.js`, and returns its JSON unchanged. Logs nothing
+- `functions/[[path]].js` — answers 404 for files visitors have no reason to fetch: this README, everything under `tests/` and `legal/`, and dotfiles. Pages serves the whole repo and has no ignore list for static files, so this is the only gate; a new internal file or folder goes in its `PRIVATE_FILES` / `PRIVATE_DIRS`. `check_site.py` check 7 fails if any file still reachable names the backend provider
 - `_headers` — keeps `/tests/`, `/legal/`, `/thanks/text` and `/deletion/` out of search results; `/deletion/` also gets no-referrer, no-store and a same-origin-only CSP
 - `tests/` — checks for the switch, the email path, the consent wording and the deletion page (run them before merging)
 
