@@ -11,8 +11,10 @@ Static site for Idyll (Idyll Social LLC). Hosted on Cloudflare Pages from this r
 - `styles.css` — brand tokens (see BrandColors.md in the app repo)
 - `functions/subscribe.js` — waitlist Pages Function. Email: sends only the email, the 18+ confirmation and the sign-up page to Supabase `join_waitlist_site`. Text: passes the text fields to the `waitlist-text-signup` function in Supabase
 - `functions/_middleware.js` — the text sign-up switch
-- `_headers` — keeps `/tests/`, `/legal/` and `/thanks/text` out of search results
-- `tests/` — checks for the switch, the email path and the consent wording (run them before merging)
+- `deletion/` — the deletion link page (`https://joinidyll.com/deletion#<token>`, noindex). `status.js` reads the token from the fragment, removes it from the address bar, posts it to `/deletion-status` and shows the answer (textContent only). Its wording is placeholder, awaiting the attorney
+- `functions/deletion-status.js` — POST only. Checks the token is 43 base64url characters (else answers as an expired link), forwards `{ token }` to the backend's deletion-status function using the same backend URL setting as `subscribe.js`, and returns its JSON unchanged. Logs nothing
+- `_headers` — keeps `/tests/`, `/legal/`, `/thanks/text` and `/deletion/` out of search results; `/deletion/` also gets no-referrer, no-store and a same-origin-only CSP
+- `tests/` — checks for the switch, the email path, the consent wording and the deletion page (run them before merging)
 
 Deploy: push to `main`. Cloudflare Pages settings: framework None, build command empty, output directory `/`.
 

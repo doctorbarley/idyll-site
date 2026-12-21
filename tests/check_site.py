@@ -15,6 +15,8 @@
   5. The waitlist pages carry exactly one of the two allowed notices (static files: the "off"
      notice), and functions/_middleware.js uses the same two sentences.
   6. No page loads a third-party script, and no site file names the messaging provider.
+  7. No visitor-readable file names the backend provider or its hostname (except the files
+     that already did when this check was added, listed in BACKEND_NAMED_BEFORE).
 """
 import hashlib
 import html.parser
@@ -67,6 +69,48 @@ def visible_text(page):
 
 def strip_tags(s):
     return re.sub(r"<[^>]+>", "", s)
+
+
+# 7. The backend's provider name and its project hostname, as sha256 of the lowercase word
+# (so this file does not name them either). Every file the site serves is checked: everything
+# in the repo except .git/ and functions/ (Pages runs functions/ and does not serve it).
+BACKEND_NEEDLES = {
+    8: "4d7594e57f7d03f35ede2d316cda4cdb7df66b28963738e836a2f16d9fc9eb4d",
+    20: "b911ad880a152a15e3a966ae26edabb680f6da17b3809d6a1f36c0eb42146fba",
+}
+# Files that already named the provider when this check was added (deletion-status-page).
+# They are served today; removing the name from them is a separate change. Nothing new may
+# join this list.
+BACKEND_NAMED_BEFORE = (
+    "README.md",
+    "legal/sms/v1/MANIFEST.txt",
+    "tests/fixtures/subscribe_main_b637822.js",
+    "tests/subscribe_test.js",
+)
+found_count = [0]
+
+
+def names_backend(data):
+    """True if any lowercase alphanumeric run contains a needle."""
+    for word in set(re.findall(r"[a-z0-9]+", data.lower())):
+        for n, digest in BACKEND_NEEDLES.items():
+            for i in range(len(word) - n + 1):
+                if hashlib.sha256(word[i:i + n].encode()).hexdigest() == digest:
+                    return True
+    return False
+
+
+def backend_named_files():
+    found = []
+    for dirpath, dirnames, filenames in os.walk(ROOT):
+        if os.path.relpath(dirpath, ROOT) == ".":
+            dirnames[:] = [d for d in dirnames if d not in (".git", "functions")]
+        for fn in filenames:
+            rel = os.path.relpath(os.path.join(dirpath, fn), ROOT)
+            found_count[0] += 1
+            if names_backend(read(rel, "rb").decode("latin-1")):
+                found.append(rel)
+    return found
 
 
 def main():
@@ -151,6 +195,15 @@ def main():
                 for src in re.findall(r'<script[^>]*\ssrc="([^"]+)"', body):
                     ok(not re.match(r"(https?:)?//", src), "%s loads a third-party script %s" % (rel, src))
     print("6. provider name and third-party scripts checked")
+
+    # 7. No visitor-readable file names the backend provider or its hostname.
+    found = set(backend_named_files())
+    before = found & set(BACKEND_NAMED_BEFORE)
+    new = sorted(found - set(BACKEND_NAMED_BEFORE))
+    for rel in new:
+        ok(False, "%s names the backend provider or its hostname (visitors can read it)" % rel)
+    print("7. backend name: %d visitor-readable files checked, %d new, %d known from before this check: %s"
+          % (found_count[0], len(new), len(before), ", ".join(sorted(before)) or "none"))
 
     if failures:
         print("FAILED")
