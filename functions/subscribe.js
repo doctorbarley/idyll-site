@@ -7,9 +7,14 @@
 // (tests/subscribe_test.js runs it against the main@b637822 copy in tests/fixtures/).
 //
 // Text (channel = "text"): only while TEXT_SIGNUP_OPEN is exactly "true". Reads only the text
-// fields (phone, state, age18, sms_consent, consent_version, and the empty "website" trap) and
-// passes them to the waitlist-text-signup Edge Function with the shared secret. Otherwise
-// nothing is stored.
+// fields (phone, state, age18, sms_consent, consent_version, the two client-reported times and
+// the empty "website" trap) and passes them to the waitlist-text-signup Edge Function with the
+// shared secret. Otherwise nothing is stored.
+//
+// No channel chosen: the form with the Text option carries channel_offered=yes and starts with
+// neither channel chosen. If it is posted that way, the person is asked to choose; nothing is
+// stored. A form without channel_offered (the email-only page) goes down the email path as
+// before.
 //
 // Env vars (Pages → Settings → Variables and Secrets): SUPABASE_URL, SUPABASE_ANON_KEY,
 // TEXT_SIGNUP_OPEN (plain, "true" to open), SITE_SIGNUP_SECRET (secret; text sign-up only).
@@ -19,8 +24,11 @@
 //   bad or missing email             → /#join-email
 //   18+ box not ticked               → /#join-age
 //   backend missing or refused       → /#join-retry ("That didn't go through. Try again in a minute.")
+//   Text option shown, no channel chosen → /#join-channel ("Choose Text or Email.")
 // Text answers:
-//   stored (new, repeat, or blocked by an earlier STOP) → /thanks/text (the same page each time)
+//   stored (new or repeat)           → /thanks/text (the same page each time)
+//   number opted out by STOP         → /#join-opted-out (text START to the sender, then sign up
+//                                      again); the attempt is recorded as blocked, nothing sent
 //   "Another state"                  → /#join-other-state
 //   number not a U.S. mobile number  → /#join-phone
 //   no state chosen                  → /#join-state
@@ -43,6 +51,7 @@ export async function onRequestPost({ request, env }) {
   }
 
   if (form.get("channel") === "text") return textSignup(request, env, form);
+  if (form.get("channel_offered") === "yes" && form.get("channel") !== "email") return back(request, "join-channel");
 
   const email = String(form.get("email") || "").trim().toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) return back(request, "join-email");
@@ -76,9 +85,21 @@ export async function onRequestPost({ request, env }) {
 
 // The consent wording on the page (sms_consent_wordings in the app repo). A page served before
 // a wording change posts the old version and is sent back to try again.
-export const CONSENT_VERSION = "sms-consent-v1";
+export const CONSENT_VERSION = "sms-consent-v2";
 // The form's address, recorded with each opt-in. Set here, never by the browser.
 export const TEXT_FORM_URL = "https://joinidyll.com/";
+
+// Client-reported times: when the consent box was ticked and when the form was submitted, by
+// the browser's clock (Date.prototype.toISOString). Optional (absent without JavaScript), passed
+// on only when exactly in that shape, and never relied on: the server records its own time.
+const CLIENT_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
+export function clientTime(value) {
+  const v = typeof value === "string" ? value : "";
+  if (!CLIENT_TIME.test(v)) return null;
+  const ms = Date.parse(v);
+  // A real instant that reads back the same (so no 30 February).
+  return !Number.isNaN(ms) && new Date(ms).toISOString() === v ? v : null;
+}
 
 // Light check only: 10 digits, or 11 starting with 1. The Edge Function applies the full U.S.
 // mobile rules and answers "phone" if they fail.
@@ -110,20 +131,35 @@ async function textSignup(request, env, form) {
 
   if (!env.SUPABASE_URL || !env.SITE_SIGNUP_SECRET) return back(request, "join-retry");
 
+  const body = {
+    phone,
+    state: "NY",
+    age18: true,
+    sms_consent: true,
+    consent_version: CONSENT_VERSION,
+    form_url: TEXT_FORM_URL
+  };
+  const checkedAt = clientTime(form.get("client_consent_checked_at"));
+  const submittedAt = clientTime(form.get("client_submitted_at"));
+  if (checkedAt) body.client_consent_checked_at = checkedAt;
+  if (submittedAt) body.client_submitted_at = submittedAt;
+
   try {
     const res = await fetch(`${env.SUPABASE_URL}/functions/v1/waitlist-text-signup`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-idyll-site-secret": env.SITE_SIGNUP_SECRET },
-      body: JSON.stringify({
-        phone,
-        state: "NY",
-        age18: true,
-        sms_consent: true,
-        consent_version: CONSENT_VERSION,
-        form_url: TEXT_FORM_URL
-      })
+      body: JSON.stringify(body)
     });
     if (res.status === 200) return thanksText(request);
+    if (res.status === 409) {
+      let error = "";
+      try {
+        error = (await res.json()).error;
+      } catch {
+        error = "";
+      }
+      return back(request, error === "opted_out" ? "join-opted-out" : "join-retry");
+    }
     if (res.status === 422) {
       let error = "";
       try {

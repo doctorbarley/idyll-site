@@ -1,0 +1,16 @@
+version: sms-consent-v2
+status: frozen
+frozen: 2026-12-22
+source: /waitlist/text-preview/ on idyll-site branch text-signup-v2 (the screen after the attorney's changes of 2026-12-21: Text listed before Email, no channel chosen when the page loads, consent box unchecked)
+consent text: consent.txt, 558 characters, sha256 d840254dfd2cdc39aaf7f2e0891e5b6b4bb855d0962dee9cd210263765407448 (the same text as sms-consent-v1)
+consent markup (inner HTML of #sms-consent-text): sha256 885d6634efda6d7ba6c96b20190421b8d40e759f1a769c8ac236d82340a71b5f (unchanged from v1)
+screen markup (the <fieldset class="opts channel"> element, a newline, then the <label class="sms text-only"> element, exactly as in index.html): sha256 603b8aa7dcfbf0bfc11841d66cdf4f432335e1a1d849db897e6be5c38c215fbc
+screenshots: the screen with Text chosen (the state in which the consent box shows), at 375 and 1280 pixels wide
+database: sms_consent_wordings row sms-consent-v2 (app repo, migration 20261226_waitlist_text_v2.sql) carries the same text and text hash, and the screen markup hash as markup_sha256
+earlier version: legal/sms/v1/ stays frozen as the record of what earlier sign-ups saw
+
+index.html sha256:dc1d3f4cd3187569232225e25b9590b3920ea38fd3a39063ba56e3fa2ce88513
+opt-in-375.png sha256:5c2bd42436778cbb3afeddb10c39418d4d146743ccc58119134fdc7cbdb66e13
+opt-in-1280.png sha256:222b0063a2ab857ffe0f2d14475ef2a2b5debd2a4ffe23c0433291bdbcbbdb22
+styles.css sha256:6fc5cc1082da8febd3d3eaf6321f241e87d88d39933936c6c873c7613a7b10d6
+consent.txt sha256:d840254dfd2cdc39aaf7f2e0891e5b6b4bb855d0962dee9cd210263765407448

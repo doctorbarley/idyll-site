@@ -1,0 +1,78 @@
+<!doctype html><html lang="en"><head><title>Text sign-up preview — Idyll</title><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32.png"><link rel="apple-touch-icon" href="/images/apple-touch-icon.png"><link rel="stylesheet" href="/fonts/fonts.css"><link rel="stylesheet" href="/styles.css?v=4">
+<style>
+/* Form styles copied from the home page (index.html) so the preview looks
+   as the form will. The Text option rules are the home page's earlier
+   .opts / .opt / .sms rules. Scoped to .capture. */
+.capture{--accent-strong:#A85C3D;--accent-press:#8F4E33;--accent-text:#8A4A30;--accent-soft:#F7E4D9;--card:#FBF8F2;--hair:#D9D3C6;--ink:#24211C;--ink-body:#5F594F;
+  display:flex;flex-direction:column;gap:14px;max-width:460px;margin-top:8px;font-size:17px;line-height:1.55}
+.capture p{margin:0}
+.capture .field{display:flex;flex-direction:column;gap:6px}
+.capture .field-label{font-size:14px;font-weight:500;color:var(--ink-body);padding-left:20px}
+.capture input[type=email],.capture input[type=tel],.capture select{width:100%;font:inherit;font-size:16px;height:54px;padding:0 20px;border-radius:999px;border:1.5px solid var(--hair);background-color:var(--card);color:var(--ink)}
+.capture select{-webkit-appearance:none;appearance:none;padding-right:48px;background-image:linear-gradient(45deg,transparent 50%,#5F594F 50%),linear-gradient(135deg,#5F594F 50%,transparent 50%);background-position:right 27px center,right 21px center;background-size:6px 6px,6px 6px;background-repeat:no-repeat}
+.capture input::placeholder{color:#7A7369}
+.capture input:focus,.capture select:focus{outline:none;border-color:var(--accent-strong);box-shadow:0 0 0 4px var(--accent-soft)}
+.capture .opts{border:0;margin:0;padding:0;min-width:0}
+.capture .opts legend{font-size:14px;font-weight:500;color:var(--ink-body);padding:0 0 6px 20px}
+.capture .opts-row{display:flex;gap:8px}
+.capture .opt{position:relative;flex:1}
+.capture .opt input{position:absolute;opacity:0;width:1px;height:1px}
+.capture .opt span{display:flex;align-items:center;justify-content:center;height:46px;border-radius:999px;border:1.5px solid var(--hair);background:var(--card);color:var(--ink);font-size:15px;cursor:pointer;user-select:none}
+.capture .opt input:checked+span{background:var(--accent-strong);border-color:var(--accent-strong);color:#fff}
+.capture .opt input:focus-visible+span{box-shadow:0 0 0 4px var(--accent-soft)}
+.capture .hint{font-size:14px;color:var(--ink-body);padding-left:20px}
+.capture .age{display:flex;gap:12px;align-items:center;min-height:44px;font-size:16px;padding-left:4px;cursor:pointer}
+.capture .age input{width:22px;height:22px;margin:0;accent-color:var(--accent-strong);flex:none}
+.capture .sms{display:flex;gap:12px;align-items:flex-start;font-size:14px;line-height:1.5;color:var(--ink-body);padding-left:4px;cursor:pointer}
+.capture .sms input{width:22px;height:22px;margin:1px 0 0;accent-color:var(--accent-strong);flex:none}
+.capture .sms a,.capture .form-notice a{color:var(--accent-text)}
+.capture .btn{display:flex;align-items:center;justify-content:center;font:inherit;font-size:17px;font-weight:600;height:56px;padding:0 28px;border-radius:999px;border:0;background:var(--accent-strong);color:#fff;-webkit-tap-highlight-color:transparent}
+/* Preview: the button keeps its look but cannot be used. */
+.capture .btn:disabled{cursor:not-allowed;opacity:1}
+.capture .form-notice{font-size:14px;line-height:1.5;color:var(--ink-body);padding-inline:4px}
+/* Text / Email switch without any script. Text is listed first and neither is
+   chosen when the page loads (sms-consent-v2); until one is, neither channel's
+   fields or notice show. */
+.capture:has(#channel-text:checked) .email-only{display:none}
+.capture:has(#channel-email:checked) .text-only{display:none}
+.capture:not(:has(#channel-text:checked)):not(:has(#channel-email:checked)) :is(.email-only,.text-only){display:none}
+.visually-hidden{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.preview-notice{max-width:720px;margin:0 0 28px}
+</style>
+</head><body>
+<header class="site-head"><div class="wrap-wide"><a class="brand" href="/"><img src="/images/icon.png" width="32" height="32" alt=""><span class="wordmark">idyll</span></a><nav class="site-nav" aria-label="Main"><a href="/safety">Safety</a><a href="/support">Support</a><a href="/waitlist/privacy">Privacy</a><a href="/waitlist/terms">Terms</a></nav></div></header>
+<main>
+<div class="wrap-wide page-head">
+<p class="notice preview-notice" role="note">Preview only. Text sign-up is not open yet. This page shows the sign-up screen that will be used when it opens. It does not collect any information.</p>
+<h1 class="visually-hidden">Waitlist text sign-up preview</h1>
+<!-- Not a form: no form element, no action, no script. Nothing on this
+     page can be submitted or sent. The button is disabled. -->
+<div class="capture" id="opt-in" role="group" aria-label="Waitlist sign-up (preview, cannot be submitted)">
+  <fieldset class="opts channel"><legend>Sign up by</legend><div class="opts-row"><label class="opt"><input type="radio" name="channel" value="text" id="channel-text"><span>Text</span></label><label class="opt"><input type="radio" name="channel" value="email" id="channel-email"><span>Email</span></label></div></fieldset>
+  <div class="field email-only">
+    <label class="field-label" for="email">Email</label>
+    <input id="email" name="email" type="email" autocomplete="off" inputmode="email" placeholder="you@email.com" maxlength="254">
+  </div>
+  <div class="field text-only">
+    <label class="field-label" for="phone">Mobile number</label>
+    <input id="phone" name="phone" type="tel" autocomplete="off" inputmode="tel" placeholder="(212) 555-0134" aria-describedby="phone-hint">
+    <span class="hint" id="phone-hint">U.S. numbers only.</span>
+  </div>
+  <div class="field text-only">
+    <label class="field-label" for="state">State of residence</label>
+    <select id="state" name="state" aria-describedby="state-hint">
+      <option value="" selected disabled>Select</option>
+      <option value="NY">New York</option>
+      <option value="other">Another state</option>
+    </select>
+    <span class="hint" id="state-hint">Text sign-up is for New York residents only.</span>
+  </div>
+  <label class="age"><input type="checkbox" name="age18" value="yes"> I am 18 or older.</label>
+  <label class="sms text-only"><input type="checkbox" name="sms_consent" value="yes"> <span id="sms-consent-text">By checking this box and submitting, I electronically sign and agree that Idyll Social LLC may use an automatic telephone dialing system to send me one sign-up confirmation, one NYC launch announcement and at most one download reminder at the mobile number I entered. I authorize Idyll to share my number with its messaging provider and carriers to deliver these texts. Consent is optional and is not required to join the waitlist or make a purchase. Message and data rates may apply. Reply STOP to opt out or HELP for help. See our <a href="/waitlist/privacy">Privacy Policy</a> and <a href="/waitlist/terms">Terms</a>.</span></label>
+  <button class="btn" type="button" disabled>Join the NYC waitlist</button>
+  <p class="form-notice email-only">Join the Idyll NYC email waitlist to receive a launch email from Idyll Social LLC. We record your email address, your confirmation that you are 18 or older, and the page where you signed up. We use this information to manage the waitlist and send the email through our service providers. We remove your active entry when we send the launch email, when you ask to leave, or 12 months after sign-up, whichever comes first. We keep a limited opt-out record as needed to honor your request. To leave or ask a privacy question, email <a class="text-link" href="mailto:support@joinidyll.com">support@joinidyll.com</a>. Email sign-up does not enroll you in texts.</p>
+</div>
+</div>
+</main>
+<footer class="site-foot"><div class="wrap-wide"><a class="brand" href="/"><img src="/images/icon.png" width="24" height="24" alt=""><span class="wordmark">idyll</span></a><span>© 2026 Idyll Social LLC · Sugar Land, Texas · <a href="mailto:support@joinidyll.com">support@joinidyll.com</a></span><nav aria-label="Footer"><a href="/safety">Safety</a><a href="/waitlist/privacy">Privacy Policy</a><a href="/waitlist/terms">Terms of Service</a><a href="/support">Support</a></nav></div></footer>
+</body></html>
