@@ -15,6 +15,8 @@
   5. The waitlist pages carry exactly one of the two allowed notices (static files: the "off"
      notice), and functions/_middleware.js uses the same two sentences.
   6. No page loads a third-party script, and no site file names the messaging provider.
+  7. No visitor-reachable file names the backend provider or its hostname. Reachable: every
+     repo file except .git/, functions/ and what functions/[[path]].js answers 404 for.
 """
 import hashlib
 import html.parser
@@ -67,6 +69,61 @@ def visible_text(page):
 
 def strip_tags(s):
     return re.sub(r"<[^>]+>", "", s)
+
+
+# 7. The backend's provider name and its project hostname, as sha256 of the lowercase word
+# (so this file does not name them either). Every file a visitor can reach is checked:
+# everything in the repo except .git/, functions/ (Pages runs it and does not serve it) and
+# the paths functions/[[path]].js answers 404 for. No exceptions.
+BACKEND_NEEDLES = {
+    8: "4d7594e57f7d03f35ede2d316cda4cdb7df66b28963738e836a2f16d9fc9eb4d",
+    20: "b911ad880a152a15e3a966ae26edabb680f6da17b3809d6a1f36c0eb42146fba",
+}
+found_count = [0]
+
+
+def private_rules():
+    """PRIVATE_FILES and PRIVATE_DIRS from functions/[[path]].js (the one list)."""
+    import json
+    src = read("functions/[[path]].js")
+    files = json.loads(re.search(r"export const PRIVATE_FILES = (\[[^\]]*\]);", src).group(1))
+    dirs = json.loads(re.search(r"export const PRIVATE_DIRS = (\[[^\]]*\]);", src).group(1))
+    return files, dirs
+
+
+def reachable(rel, rules):
+    """Mirror of isPrivate() for repo paths: False for files the catch-all answers 404."""
+    files, dirs = rules
+    p = "/" + rel.replace(os.sep, "/").lower()
+    if p in files or any(p == d or p.startswith(d + "/") for d in dirs):
+        return False
+    return not any(seg.startswith(".") and seg != ".well-known" for seg in p.split("/"))
+
+
+def names_backend(data):
+    """True if any lowercase alphanumeric run contains a needle."""
+    for word in set(re.findall(r"[a-z0-9]+", data.lower())):
+        for n, digest in BACKEND_NEEDLES.items():
+            for i in range(len(word) - n + 1):
+                if hashlib.sha256(word[i:i + n].encode()).hexdigest() == digest:
+                    return True
+    return False
+
+
+def backend_named_files():
+    found = []
+    rules = private_rules()
+    for dirpath, dirnames, filenames in os.walk(ROOT):
+        if os.path.relpath(dirpath, ROOT) == ".":
+            dirnames[:] = [d for d in dirnames if d not in (".git", "functions")]
+        for fn in filenames:
+            rel = os.path.relpath(os.path.join(dirpath, fn), ROOT)
+            if not reachable(rel, rules):
+                continue
+            found_count[0] += 1
+            if names_backend(read(rel, "rb").decode("latin-1")):
+                found.append(rel)
+    return found
 
 
 def main():
@@ -151,6 +208,12 @@ def main():
                 for src in re.findall(r'<script[^>]*\ssrc="([^"]+)"', body):
                     ok(not re.match(r"(https?:)?//", src), "%s loads a third-party script %s" % (rel, src))
     print("6. provider name and third-party scripts checked")
+
+    # 7. No visitor-readable file names the backend provider or its hostname.
+    found = sorted(backend_named_files())
+    for rel in found:
+        ok(False, "%s names the backend provider or its hostname (visitors can reach it)" % rel)
+    print("7. backend name: %d visitor-reachable files checked, %d name it" % (found_count[0], len(found)))
 
     if failures:
         print("FAILED")

@@ -4,3 +4,8 @@
   X-Robots-Tag: noindex
 /thanks/text
   X-Robots-Tag: noindex
+/deletion/*
+  X-Robots-Tag: noindex
+  Referrer-Policy: no-referrer
+  Cache-Control: no-store
+  Content-Security-Policy: default-src 'none'; script-src 'self'; connect-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
