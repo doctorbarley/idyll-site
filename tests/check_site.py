@@ -5,15 +5,19 @@
   1. Switch off: the home page's visible text equals today's home page
      (tests/fixtures/index_main_b637822.html.txt, a byte copy of index.html at main@b637822).
      Template contents, scripts, styles and comments are not visible text.
-  2. The consent box on the home page (inside its template) is the preview's markup, character
-     for character; its visible text is 558 characters with sha256 d840254d...7448; it equals
-     legal/sms/v1/consent.txt; the consent box is unchecked.
-  3. legal/sms/v1/ matches its MANIFEST.txt, and the preview page (while it exists) is still the
-     frozen copy.
+  2. The text sign-up screen on the home page (inside its templates) is the frozen v2 screen,
+     character for character: the channel choice (Text before Email, neither chosen) and the
+     consent box (unchecked). The consent text is 558 characters with sha256 d840254d...7448,
+     equals legal/sms/v1/consent.txt and legal/sms/v2/consent.txt (v2 keeps v1's text); the
+     screen markup hash is 603b8aa7...5fbc.
+  3. legal/sms/v1/ and legal/sms/v2/ match their MANIFEST.txt files, and the preview page is the
+     v2 frozen copy (its URL and its two screenshots' URLs never change).
   4. One wording version everywhere: the form's hidden field, functions/subscribe.js and the
-     manifest all say sms-consent-v1.
+     current manifest all say sms-consent-v2.
   5. The waitlist pages carry exactly one of the two allowed notices (static files: the "off"
-     notice), and functions/_middleware.js uses the same two sentences.
+     notice) and the original body sentence once (approved edit, attorney email 2026-12-21:
+     with the switch on, "When text sign-up opens, " is removed and the next word capitalised);
+     functions/_middleware.js uses the same notices and sentence pairs.
   6. No page loads a third-party script, and no site file names the messaging provider.
   7. No visitor-reachable file names the backend provider or its hostname. Reachable: every
      repo file except .git/, functions/ and what functions/[[path]].js answers 404 for.
@@ -27,11 +31,32 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONSENT_SHA256 = "d840254dfd2cdc39aaf7f2e0891e5b6b4bb855d0962dee9cd210263765407448"
 CONSENT_MARKUP_SHA256 = "885d6634efda6d7ba6c96b20190421b8d40e759f1a769c8ac236d82340a71b5f"
-VERSION = "sms-consent-v1"
+SCREEN_MARKUP_SHA256 = "603b8aa7dcfbf0bfc11841d66cdf4f432335e1a1d849db897e6be5c38c215fbc"
+VERSION = "sms-consent-v2"
+FROZEN = ("legal/sms/v1/", "legal/sms/v2/")
+CURRENT = "legal/sms/v2/"
 # Typed here from the brief, not imported from the middleware.
 NOTICE_OFF = ("Idyll has not launched. This page applies to the joinidyll.com waitlist. "
               "Only email sign-up is currently open.")
 NOTICE_ON = "Idyll has not launched. This page applies to the joinidyll.com waitlist."
+# The attorney's approved edit (email, 2026-12-21): (page, original sentence, sentence while
+# text sign-up is open). Remove only "When text sign-up opens, " and capitalise the next word.
+# Visible text of the static (switch off) waitlist pages, as at main@b637822, before text
+# sign-up existed. With the switch off they must stay word for word the same.
+WAITLIST_OFF_TEXT_SHA256 = {
+    "waitlist/terms/index.html": "57c7b213db089799d616fe9538fd836802ad6400f1582038d4def78671cda2e1",
+    "waitlist/privacy/index.html": "58d8c3a00ba5ffb8ca099327350ae7b0b5a4b76d65a48cf14d9496e4701ecb5f",
+}
+SENTENCES = (
+    ("waitlist/terms/index.html",
+     "When text sign-up opens, New York residents can choose the Text option, enter their own U.S. "
+     "mobile number, check the separate SMS consent box and submit the form.",
+     "New York residents can choose the Text option, enter their own U.S. mobile number, check the "
+     "separate SMS consent box and submit the form."),
+    ("waitlist/privacy/index.html",
+     "When text sign-up opens, only New York residents can opt in.",
+     "Only New York residents can opt in."),
+)
 
 
 def read(rel, mode="r"):
@@ -139,40 +164,58 @@ def main():
           % (len(a.split()), len(b.split()), "identical" if a == b else "DIFFERENT"))
     ok(a == b, "home page visible text differs from main@b637822 with the switch off")
 
-    # 2. Consent box.
+    # 2. The text sign-up screen: channel choice and consent box.
     span = r'<label class="sms text-only"><input type="checkbox" name="sms_consent" value="yes"> <span id="sms-consent-text">(.*?)</span></label>'
-    home_m = re.findall(span, home, re.S)
+    label = r'<label class="sms text-only"><input type="checkbox" name="sms_consent" value="yes"> <span id="sms-consent-text">.*?</span></label>'
+    fieldset = r'<fieldset class="opts channel">.*?</fieldset>'
     preview_path = "waitlist/text-preview/index.html"
-    frozen = read("legal/sms/v1/index.html")
-    frozen_m = re.findall(span, frozen, re.S)
-    ok(len(home_m) == 1, "home page: consent box found %d times (expected 1)" % len(home_m))
-    ok(len(frozen_m) == 1, "legal/sms/v1/index.html: consent box found %d times (expected 1)" % len(frozen_m))
-    if home_m and frozen_m:
+    frozen = read(CURRENT + "index.html")
+    home_m, frozen_m = re.findall(span, home, re.S), re.findall(span, frozen, re.S)
+    home_l, frozen_l = re.findall(label, home, re.S), re.findall(label, frozen, re.S)
+    home_f, frozen_f = re.findall(fieldset, home, re.S), re.findall(fieldset, frozen, re.S)
+    for name, found in (("home consent box", home_m), ("frozen consent box", frozen_m),
+                        ("home channel choice", home_f), ("frozen channel choice", frozen_f)):
+        ok(len(found) == 1, "%s found %d times (expected 1)" % (name, len(found)))
+    if home_m and frozen_m and home_f and frozen_f:
         markup = home_m[0]
         text = strip_tags(markup)
         text_sha = hashlib.sha256(text.encode("utf-8")).hexdigest()
         markup_sha = hashlib.sha256(markup.encode("utf-8")).hexdigest()
-        print("2. consent box: %d characters, text sha256 %s, markup sha256 %s" % (len(text), text_sha, markup_sha))
-        ok(markup == frozen_m[0], "home consent box markup differs from the frozen preview")
+        screen_sha = hashlib.sha256((home_f[0] + "\n" + home_l[0]).encode("utf-8")).hexdigest()
+        print("2. consent box: %d characters, text sha256 %s, consent markup sha256 %s, screen markup sha256 %s"
+              % (len(text), text_sha, markup_sha, screen_sha))
+        ok(home_l[0] == frozen_l[0], "home consent box markup differs from the frozen v2 copy")
+        ok(home_f[0] == frozen_f[0], "home channel choice differs from the frozen v2 copy")
         ok(len(text) == 558, "consent text is %d characters (expected 558)" % len(text))
         ok(text_sha == CONSENT_SHA256, "consent text sha256 %s (expected %s)" % (text_sha, CONSENT_SHA256))
         ok(markup_sha == CONSENT_MARKUP_SHA256, "consent markup sha256 %s (expected %s)" % (markup_sha, CONSENT_MARKUP_SHA256))
-        ok(text == read("legal/sms/v1/consent.txt"), "consent text differs from legal/sms/v1/consent.txt")
+        ok(screen_sha == SCREEN_MARKUP_SHA256, "screen markup sha256 %s (expected %s)" % (screen_sha, SCREEN_MARKUP_SHA256))
+        for d in FROZEN:
+            ok(text == read(d + "consent.txt"), "consent text differs from %sconsent.txt" % d)
+        f = home_f[0]
+        ok(f.find('id="channel-text"') < f.find('id="channel-email"'), "Text is not listed before Email")
+        ok(not re.search(r"\bchecked\b", f), "a channel is chosen when the page loads")
     ok(not re.search(r'name="sms_consent"[^>]*\bchecked\b', home), "home page: consent box is pre-checked")
     ok(not re.search(r'name="age18"[^>]*\bchecked\b', home), "home page: 18+ box is pre-checked")
 
-    # 3. Frozen copy.
-    manifest = read("legal/sms/v1/MANIFEST.txt")
-    ok("status: frozen" in manifest, "legal/sms/v1/MANIFEST.txt is not frozen")
-    entries = re.findall(r"^(\S+) sha256:([0-9a-f]{64})$", manifest, re.M)
-    ok(len(entries) == 5, "MANIFEST lists %d files (expected 5)" % len(entries))
-    for name, digest in entries:
-        actual = hashlib.sha256(read("legal/sms/v1/" + name, "rb")).hexdigest()
-        ok(actual == digest, "legal/sms/v1/%s sha256 %s does not match the manifest %s" % (name, actual, digest))
-    if os.path.exists(os.path.join(ROOT, preview_path)):
-        ok(read(preview_path, "rb") == read("legal/sms/v1/index.html", "rb"),
-           "%s no longer matches the frozen copy legal/sms/v1/index.html" % preview_path)
-    print("3. frozen copy: %d files checked against MANIFEST.txt" % len(entries))
+    # 3. Frozen copies (v1 stays the record of what earlier sign-ups saw; v2 is current).
+    manifests = {}
+    for d in FROZEN:
+        manifest = read(d + "MANIFEST.txt")
+        manifests[d] = manifest
+        ok("status: frozen" in manifest, "%sMANIFEST.txt is not frozen" % d)
+        entries = re.findall(r"^(\S+) sha256:([0-9a-f]{64})$", manifest, re.M)
+        ok(len(entries) == 5, "%sMANIFEST lists %d files (expected 5)" % (d, len(entries)))
+        for name, digest in entries:
+            actual = hashlib.sha256(read(d + name, "rb")).hexdigest()
+            ok(actual == digest, "%s%s sha256 %s does not match the manifest %s" % (d, name, actual, digest))
+        print("3. frozen copy %s: %d files checked against MANIFEST.txt" % (d, len(entries)))
+    ok(SCREEN_MARKUP_SHA256 in manifests[CURRENT], "the v2 manifest does not carry the screen markup hash")
+    ok(read(preview_path, "rb") == read(CURRENT + "index.html", "rb"),
+       "%s no longer matches the frozen copy %sindex.html" % (preview_path, CURRENT))
+    for png in ("opt-in-375.png", "opt-in-1280.png"):
+        ok(read("waitlist/text-preview/" + png, "rb") == read(CURRENT + png, "rb"),
+           "waitlist/text-preview/%s differs from %s%s" % (png, CURRENT, png))
 
     # 4. One version.
     sub = read("functions/subscribe.js")
@@ -180,20 +223,27 @@ def main():
     sub_version = re.findall(r'export const CONSENT_VERSION = "([^"]+)"', sub)
     ok(form_version == [VERSION], "form consent_version %s (expected [%s])" % (form_version, VERSION))
     ok(sub_version == [VERSION], "subscribe.js CONSENT_VERSION %s (expected [%s])" % (sub_version, VERSION))
-    ok("version: %s" % VERSION in manifest, "MANIFEST version is not %s" % VERSION)
+    ok("version: %s" % VERSION in manifests[CURRENT], "current MANIFEST version is not %s" % VERSION)
+    ok("version: sms-consent-v1" in manifests["legal/sms/v1/"], "v1 MANIFEST no longer says sms-consent-v1")
     print("4. wording version: form %s, subscribe.js %s, manifest %s" % (form_version, sub_version, VERSION))
 
-    # 5. Notices.
+    # 5. Notices and the one edited sentence per waitlist page.
     mw = read("functions/_middleware.js")
     ok('"%s"' % NOTICE_ON in mw, "_middleware.js NOTICE_ON is not the allowed on-notice")
     ok(NOTICE_OFF.split(". Only")[0] in mw and "Only email sign-up is currently open." in mw,
        "_middleware.js NOTICE_OFF is not the allowed off-notice")
-    for rel in ("waitlist/terms/index.html", "waitlist/privacy/index.html"):
+    for rel, off, on in SENTENCES:
         page = read(rel)
         n_off = page.count(NOTICE_OFF)
         n_on = page.count(NOTICE_ON) - n_off  # the on-notice is a prefix of the off-notice
-        ok(n_off + n_on == 1, "%s carries %d off and %d on notices (expected one of either)" % (rel, n_off, n_on))
-    print("5. waitlist notices checked")
+        ok(n_off == 1 and n_on == 0, "%s carries %d off and %d on notices (expected the off notice once)" % (rel, n_off, n_on))
+        ok(page.count(off) == 1, "%s carries the original sentence %d times (expected 1)" % (rel, page.count(off)))
+        rest = off[len("When text sign-up opens, "):]
+        ok(on == rest[0].upper() + rest[1:], "%s: the edited sentence is not exactly the approved edit" % rel)
+        ok('"%s"' % off in mw and '"%s"' % on in mw, "_middleware.js does not carry %s's sentence pair" % rel)
+        vis = hashlib.sha256(visible_text(page).encode("utf-8")).hexdigest()
+        ok(vis == WAITLIST_OFF_TEXT_SHA256[rel], "%s visible text (switch off) changed: %s" % (rel, vis))
+    print("5. waitlist notices and sentences checked")
 
     # 6. No third-party scripts; the provider is not named.
     for dirpath, dirnames, filenames in os.walk(ROOT):

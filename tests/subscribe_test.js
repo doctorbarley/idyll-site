@@ -54,6 +54,11 @@ const EMAIL_CASES = [
   { channel: "email", email: "person@example.com", age18: "yes", phone: "3754550134", state: "NY",
     sms_consent: "yes", consent_version: "sms-consent-v1", website: "" },
   { channel: "email", email: "person@example.com", age18: "yes", website: "filled" },
+  // The v2 form (Text first, nothing chosen on load) with Email chosen: same email path.
+  { channel_offered: "yes", channel: "email", email: "person@example.com", age18: "yes", phone: "",
+    state: "", consent_version: "sms-consent-v2", client_consent_checked_at: "", client_submitted_at: "",
+    website: "" },
+  { channel_offered: "yes", channel: "email", email: "not-an-email", age18: "yes" },
   // A field the email path never reads.
   { email: "person@example.com", age18: "yes", source: "evil", p_source: "evil" },
 ];
@@ -83,9 +88,12 @@ Deno.test("email path unchanged: an unreadable body goes to #join-email in both"
 
 const ON = { ...ENV, TEXT_SIGNUP_OPEN: "true", SITE_SIGNUP_SECRET: "site-secret" };
 const TEXT = {
-  channel: "text", phone: "(375) 455-0134", state: "NY", age18: "yes", sms_consent: "yes",
-  consent_version: "sms-consent-v1", website: "", email: "ignored@example.com",
+  channel_offered: "yes", channel: "text", phone: "(375) 455-0134", state: "NY", age18: "yes",
+  sms_consent: "yes", consent_version: "sms-consent-v2", website: "", email: "ignored@example.com",
+  client_consent_checked_at: "", client_submitted_at: "",
 };
+const CHECKED = "2026-12-22T15:04:05.123Z";
+const SUBMITTED = "2026-12-22T15:04:09.456Z";
 const edge = (status, body) => () => Promise.resolve(new Response(JSON.stringify(body), { status }));
 
 Deno.test("text: switch off, unset or not exactly \"true\" → retry, no backend call", async () => {
@@ -104,10 +112,53 @@ Deno.test("text: success → /thanks/text; the Edge Function gets only the text 
   const c = r.calls[0];
   assertEquals(c.url, "https://proj.supabase.co/functions/v1/waitlist-text-signup");
   assertEquals(c.headers["x-idyll-site-secret"], "site-secret");
+  // No JavaScript: no client-reported times, and none are sent.
   assertEquals(JSON.parse(c.body), {
     phone: "+13754550134", state: "NY", age18: true, sms_consent: true,
-    consent_version: "sms-consent-v1", form_url: "https://joinidyll.com/",
+    consent_version: "sms-consent-v2", form_url: "https://joinidyll.com/",
   });
+});
+
+Deno.test("text: client-reported times are passed on only when exactly in the browser's ISO shape", async () => {
+  const r = await run(current.onRequestPost,
+    post({ ...TEXT, client_consent_checked_at: CHECKED, client_submitted_at: SUBMITTED }), ON, edge(200, { ok: true }));
+  assertEquals(r.location, "https://joinidyll.com/thanks/text");
+  assertEquals(JSON.parse(r.calls[0].body), {
+    phone: "+13754550134", state: "NY", age18: true, sms_consent: true,
+    consent_version: "sms-consent-v2", form_url: "https://joinidyll.com/",
+    client_consent_checked_at: CHECKED, client_submitted_at: SUBMITTED,
+  });
+  for (const bad of ["2026-12-22", "2026-12-22T15:04:05Z", "2026-02-30T10:00:00.000Z", "2026-12-22T15:04:05.123+01:00", "2026-13-40T99:99:99.999Z",
+                     " " + CHECKED, CHECKED + "x", "yesterday", "1766415845123"]) {
+    const r2 = await run(current.onRequestPost,
+      post({ ...TEXT, client_consent_checked_at: bad, client_submitted_at: bad }), ON, edge(200, { ok: true }));
+    const sent = JSON.parse(r2.calls[0].body);
+    assertEquals("client_consent_checked_at" in sent || "client_submitted_at" in sent, false, bad);
+  }
+  assertEquals(current.clientTime(CHECKED), CHECKED);
+  assertEquals(current.clientTime(null), null);
+});
+
+Deno.test("text: no channel chosen on the Text-first form → #join-channel, nothing sent", async () => {
+  for (const over of [{ channel: "" }, { channel: undefined }, { channel: "fax" }]) {
+    const fields = { ...TEXT, ...over };
+    if (over.channel === undefined) delete fields.channel;
+    for (const env of [ON, ENV]) {
+      const r = await run(current.onRequestPost, post(fields), env, edge(200, { ok: true }));
+      assertEquals(r.location, "https://joinidyll.com/#join-channel", JSON.stringify(over));
+      assertEquals(r.calls.length, 0);
+    }
+  }
+});
+
+Deno.test("text: a number that opted out → #join-opted-out, never the thanks page", async () => {
+  const r = await run(current.onRequestPost, post(TEXT), ON, edge(409, { error: "opted_out" }));
+  assertEquals(r.location, "https://joinidyll.com/#join-opted-out");
+  assertEquals(r.calls.length, 1);
+  for (const backend of [edge(409, { error: "other" }), edge(409, "x"), () => Promise.resolve(new Response("not json", { status: 409 }))]) {
+    const r2 = await run(current.onRequestPost, post(TEXT), ON, backend);
+    assertEquals(r2.location, "https://joinidyll.com/#join-retry");
+  }
 });
 
 Deno.test("text: field checks redirect without a backend call", async () => {
@@ -122,6 +173,8 @@ Deno.test("text: field checks redirect without a backend call", async () => {
     [{ age18: "" }, "join-age"],
     [{ sms_consent: "" }, "join-sms"],
     [{ consent_version: "sms-consent-v0" }, "join-retry"],
+    // A page served before v2 posts v1: refused as stale, nothing stored.
+    [{ consent_version: "sms-consent-v1" }, "join-retry"],
   ];
   for (const [over, hash] of cases) {
     const r = await run(current.onRequestPost, post({ ...TEXT, ...over }), ON, edge(200, { ok: true }));

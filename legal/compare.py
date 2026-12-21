@@ -15,10 +15,14 @@ At publish, pass the dates so the filled lines are expected:
         --fill "[insert date when published]=December 10, 2026"
 
 Waitlist pages (/waitlist/terms, /waitlist/privacy): proves each page's
-text is the Word text plus exactly the one notice sentence, and nothing
-else. The legal-marker text must equal the Word text; the whole text of
-<main> must equal the notice followed by the Word text. No link changes
-are expected on these pages.
+text is the Word text plus exactly the one notice, and nothing else. The
+legal-marker text must equal the Word text; the whole text of <main> must
+equal the notice followed by the Word text. No link changes are expected
+on these pages. One approved edit (attorney email, 2026-12-21): while text
+sign-up is open (the "on" notice is served), one sentence in each body
+loses "When text sign-up opens, " and its next word is capitalised; the
+Word text is expected with exactly that edit, and nothing else changes.
+With the "off" notice the Word text is expected unchanged.
     python3 -I legal/compare.py --target waitlist --base http://localhost:8765
 
 Exits 1 if any comparison differs.
@@ -59,12 +63,39 @@ WAITLIST_PAGES = [
 # The one notice allowed on a waitlist page besides the Word text: the
 # "off" notice (static files, text sign-up closed) or the "on" notice
 # (served by functions/_middleware.js while TEXT_SIGNUP_OPEN is "true";
-# placeholder wording awaiting the attorney). Typed here from the brief,
+# approved by the attorney, email 2026-12-21). Typed here from the brief,
 # not imported from build.py or the middleware.
 WAITLIST_NOTICE = ("Idyll has not launched. This page applies to the joinidyll.com waitlist. "
                    "Only email sign-up is currently open.")
 WAITLIST_NOTICE_TEXT_OPEN = "Idyll has not launched. This page applies to the joinidyll.com waitlist."
 WAITLIST_NOTICES = (WAITLIST_NOTICE, WAITLIST_NOTICE_TEXT_OPEN)
+
+# The approved edit (attorney email, 2026-12-21), shown only with the "on"
+# notice: (page, original sentence, sentence while text sign-up is open).
+# Remove "When text sign-up opens, " and capitalise the next word; nothing
+# else in his text changes and the effective date stays.
+WAITLIST_OPEN_EDITS = {
+    "/waitlist/terms/": (
+        "When text sign-up opens, New York residents can choose the Text option, enter their own "
+        "U.S. mobile number, check the separate SMS consent box and submit the form.",
+        "New York residents can choose the Text option, enter their own U.S. mobile number, check "
+        "the separate SMS consent box and submit the form."),
+    "/waitlist/privacy/": (
+        "When text sign-up opens, only New York residents can opt in.",
+        "Only New York residents can opt in."),
+}
+
+
+def open_edit(lines, path):
+    """The Word lines with the approved edit applied, and how many lines it changed."""
+    off, on = (norm(x) for x in WAITLIST_OPEN_EDITS[path])
+    out, changed = [], 0
+    for l in lines:
+        if off in l:
+            changed += l.count(off)
+            l = l.replace(off, on)
+        out.append(l)
+    return out, changed
 
 BOLD_STYLES = {"Title", "Heading1", "Tablelabel", "Tableheader", "Requirednotice"}
 NOTICE_STYLES = {"Requirednotice"}
@@ -302,9 +333,16 @@ def waitlist(args):
         # Either allowed notice; the page's first line says which one is served.
         first = whole["lines"][0] if whole["lines"] else ""
         notice = next((norm(n) for n in WAITLIST_NOTICES if norm(n) == first), norm(WAITLIST_NOTICE))
-        expected = [notice] + word["lines"]
+        is_open = notice == norm(WAITLIST_NOTICE_TEXT_OPEN)
         print("%s (%s)" % (path, docx))
-        print("  notice: %s" % ("text sign-up open" if notice == norm(WAITLIST_NOTICE_TEXT_OPEN) else "email only"))
+        print("  notice: %s" % ("text sign-up open" if is_open else "email only"))
+        edited, changed = open_edit(word["lines"], path)
+        print("  approved edit: original sentence found %d time(s) in the Word text (expected 1); %s"
+              % (changed, "applied (text sign-up open)" if is_open else "not applied (email only)"))
+        ok &= changed == 1
+        if is_open:
+            word["lines"] = edited
+        expected = [notice] + word["lines"]
         print("  words: Word file %d; notice %d; page legal text %d; page <main> text %d (expected %d)"
               % (words(word["lines"]), len(notice.split()), words(legal["lines"]), words(whole["lines"]),
                  words(expected)))

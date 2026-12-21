@@ -78,6 +78,9 @@ form.capture .sms a{color:var(--accent-text)}
 form.capture .hp{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
 form.capture:has(#channel-text:checked) .email-only{display:none}
 form.capture:has(#channel-email:checked) .text-only{display:none}
+/* No channel is chosen when the page loads (attorney, 2026-12-21): until one
+   is, neither channel's fields or notice show. */
+form.capture:has(#channel-text):not(:has(#channel-text:checked)):not(:has(#channel-email:checked)) :is(.email-only,.text-only){display:none}
 
 .shot{margin:0;border-radius:30px;overflow:hidden;background:var(--card);border:1px solid var(--hair);box-shadow:0 30px 60px -28px rgba(36,33,28,.32)}
 .shot img{display:block;width:100%;height:auto}
@@ -155,17 +158,13 @@ form.capture:has(#channel-email:checked) .text-only{display:none}
     <!-- Email sign-up collects only what the notice below says: email and the 18+ confirmation.
          Text sign-up is in the three template blocks marked data-text-signup: inert (not shown, not sent)
          unless functions/_middleware.js unwraps them, which it does only while the Cloudflare
-         setting TEXT_SIGNUP_OPEN is "true". The consent box is the attorney's text, identical to
-         /waitlist/text-preview/ and legal/sms/v1/ (checked by tests/check_site.py).
+         setting TEXT_SIGNUP_OPEN is "true". Text is listed first and no channel is chosen on load
+         (sms-consent-v2). The channel choice and the consent box are identical to
+         /waitlist/text-preview/ and legal/sms/v2/ (checked by tests/check_site.py).
          The sign-up page is set by functions/subscribe.js, never by the browser. -->
     <form class="capture" id="join" method="POST" action="/subscribe">
-      <template data-text-signup><fieldset class="opts channel">
-    <legend>Sign up by</legend>
-    <div class="opts-row">
-      <label class="opt"><input type="radio" name="channel" value="email" id="channel-email" checked><span>Email</span></label>
-      <label class="opt"><input type="radio" name="channel" value="text" id="channel-text"><span>Text</span></label>
-    </div>
-  </fieldset></template>
+      <template data-text-signup><fieldset class="opts channel"><legend>Sign up by</legend><div class="opts-row"><label class="opt"><input type="radio" name="channel" value="text" id="channel-text"><span>Text</span></label><label class="opt"><input type="radio" name="channel" value="email" id="channel-email"><span>Email</span></label></div></fieldset>
+      <input type="hidden" name="channel_offered" value="yes"></template>
       <div class="field email-only">
         <label class="field-label" for="email">Email</label>
         <input id="email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="you@email.com" maxlength="254" required aria-describedby="join-err join-notice">
@@ -189,12 +188,16 @@ form.capture:has(#channel-email:checked) .text-only{display:none}
       <p class="err served" id="join-email" role="alert">Enter your email address.</p>
       <p class="err served" id="join-age" role="alert">Confirm you're 18 or older.</p>
       <p class="err served" id="join-retry" role="alert">That didn't go through. Try again in a minute.</p>
-      <template data-text-signup><p class="err served" id="join-phone" role="alert">Enter a U.S. mobile number.</p>
+      <template data-text-signup><p class="err served" id="join-channel" role="alert">Choose Text or Email.</p>
+      <p class="err served" id="join-opted-out" role="alert">This number opted out of Idyll texts. To get them again, text START to {{SMS_SENDER}}, then sign up here again.</p>
+      <p class="err served" id="join-phone" role="alert">Enter a U.S. mobile number.</p>
       <p class="err served" id="join-state" role="alert">Select your state of residence.</p>
       <p class="err served" id="join-other-state" role="alert">Text sign-up is for New York residents only. You can sign up by email instead.</p>
       <p class="err served" id="join-sms" role="alert">Check the box to agree to texts, or sign up by email.</p>
       <label class="sms text-only"><input type="checkbox" name="sms_consent" value="yes"> <span id="sms-consent-text">By checking this box and submitting, I electronically sign and agree that Idyll Social LLC may use an automatic telephone dialing system to send me one sign-up confirmation, one NYC launch announcement and at most one download reminder at the mobile number I entered. I authorize Idyll to share my number with its messaging provider and carriers to deliver these texts. Consent is optional and is not required to join the waitlist or make a purchase. Message and data rates may apply. Reply STOP to opt out or HELP for help. See our <a href="/waitlist/privacy">Privacy Policy</a> and <a href="/waitlist/terms">Terms</a>.</span></label>
-      <input type="hidden" name="consent_version" value="sms-consent-v1">
+      <input type="hidden" name="consent_version" value="sms-consent-v2">
+      <input type="hidden" name="client_consent_checked_at" value="">
+      <input type="hidden" name="client_submitted_at" value="">
       <div class="hp" aria-hidden="true"><label>Leave this empty <input type="text" name="website" value="" tabindex="-1" autocomplete="off"></label></div></template>
       <button class="btn" type="submit" aria-describedby="join-notice">Join the NYC waitlist</button>
       <p class="notice email-only" id="join-notice">Join the Idyll NYC email waitlist to receive a launch email from Idyll Social LLC. We record your email address, your confirmation that you are 18 or older, and the page where you signed up. We use this information to manage the waitlist and send the email through our service providers. We remove your active entry when we send the launch email, when you ask to leave, or 12 months after sign-up, whichever comes first. We keep a limited opt-out record as needed to honor your request. To leave or ask a privacy question, email <a class="text-link" href="mailto:support@joinidyll.com">support@joinidyll.com</a>. Email sign-up does not enroll you in texts.</p>
@@ -268,24 +271,25 @@ form.capture:has(#channel-email:checked) .text-only{display:none}
   var btn = form.querySelector('button[type=submit]');
   // Null unless the Text option is on the page.
   var textChoice = document.getElementById('channel-text');
+  var emailChoice = document.getElementById('channel-email');
   var phone = form.querySelector('[name=phone]');
   var state = form.querySelector('[name=state]');
   var sms = form.querySelector('[name=sms_consent]');
+  // Client-reported times (the browser's clock; optional, absent without
+  // JavaScript). The server records its own time, which is the one relied on.
+  var checkedAt = form.querySelector('[name=client_consent_checked_at]');
+  var submittedAt = form.querySelector('[name=client_submitted_at]');
   form.noValidate = true;
 
   function isText() { return !!textChoice && textChoice.checked; }
-
-  // A server answer about the Text fields: show the Text option again.
-  if (textChoice && /^#join-(phone|state|other-state|sms)$/.test(location.hash)) {
-    textChoice.checked = true;
-  }
+  function isEmail() { return !textChoice || (!!emailChoice && emailChoice.checked); }
 
   // Clears the live message and any server message shown through the URL hash.
   function clearErr() {
     err.textContent = '';
     email.removeAttribute('aria-invalid');
     if (phone) phone.removeAttribute('aria-invalid');
-    if (/^#join-(email|age|retry|phone|state|other-state|sms)$/.test(location.hash)) {
+    if (/^#join-(email|age|retry|channel|opted-out|phone|state|other-state|sms)$/.test(location.hash)) {
       history.replaceState(null, '', location.pathname + location.search);
     }
   }
@@ -295,7 +299,10 @@ form.capture:has(#channel-email:checked) .text-only{display:none}
     form.querySelectorAll('[name=channel]').forEach(function (r) { r.addEventListener('change', clearErr); });
     phone.addEventListener('input', clearErr);
     state.addEventListener('change', clearErr);
-    sms.addEventListener('change', clearErr);
+    sms.addEventListener('change', function () {
+      clearErr();
+      checkedAt.value = sms.checked ? new Date().toISOString() : '';
+    });
   }
 
   function usDigits(v) {
@@ -306,7 +313,9 @@ form.capture:has(#channel-email:checked) .text-only{display:none}
 
   form.addEventListener('submit', function (e) {
     var msg = '', focusOn = null;
-    if (isText()) {
+    if (textChoice && !isText() && !isEmail()) {
+      msg = 'Choose Text or Email.'; focusOn = textChoice;
+    } else if (isText()) {
       if (state.value === 'other') {
         msg = 'Text sign-up is for New York residents only. You can sign up by email instead.'; focusOn = state;
       } else if (!usDigits(phone.value.trim())) {
@@ -328,6 +337,7 @@ form.capture:has(#channel-email:checked) .text-only{display:none}
     }
     if (msg) { e.preventDefault(); clearErr(); err.textContent = msg; focusOn.focus(); return; }
     if (btn.getAttribute('aria-busy') === 'true') { e.preventDefault(); return; }
+    if (isText()) submittedAt.value = new Date().toISOString();
     btn.setAttribute('aria-busy', 'true');
     btn.textContent = 'Joining…';
   });
@@ -335,16 +345,24 @@ form.capture:has(#channel-email:checked) .text-only{display:none}
   window.addEventListener('pageshow', function () {
     btn.removeAttribute('aria-busy');
     btn.textContent = 'Join the NYC waitlist';
-    // Text option on the page: boxes start unchecked every time, including
-    // when Safari restores the page from its back-forward cache.
-    if (textChoice) { age.checked = false; sms.checked = false; }
+    // Text option on the page: no channel chosen and both boxes unchecked
+    // every time, including when Safari restores the page from its
+    // back-forward cache. A server answer about one channel's fields
+    // chooses that channel again so the message sits next to them.
+    if (textChoice) {
+      textChoice.checked = false; emailChoice.checked = false;
+      age.checked = false; sms.checked = false;
+      checkedAt.value = ''; submittedAt.value = '';
+      if (/^#join-(phone|state|other-state|sms|opted-out)$/.test(location.hash)) textChoice.checked = true;
+      if (location.hash === '#join-email') emailChoice.checked = true;
+    }
   });
 
   // Lower button: scroll to the form and put the cursor in the first field.
   document.getElementById('to-form').addEventListener('click', function (e) {
     e.preventDefault();
     form.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' });
-    (isText() ? phone : email).focus({ preventScroll: true });
+    (isText() ? phone : isEmail() ? email : textChoice).focus({ preventScroll: true });
   });
   var items = document.querySelectorAll('.reveal');
   if (still || !('IntersectionObserver' in window)) {

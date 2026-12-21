@@ -3,7 +3,16 @@
 // The TEXT_SIGNUP_OPEN switch (functions/_middleware.js): off, unset or failing serves the
 // static email-only files untouched; on unwraps the Text option and swaps the notices.
 import { assert, assertEquals } from "jsr:@std/assert@1.0.19";
-import { NOTICE_OFF, NOTICE_ON, onRequest, openHome, openWaitlistNotice } from "../functions/_middleware.js";
+import {
+  NOTICE_OFF,
+  NOTICE_ON,
+  onRequest,
+  openHome,
+  openWaitlistNotice,
+  SMS_SENDER_DISPLAY,
+  SMS_SENDER_TOKEN,
+  WAITLIST_SENTENCES,
+} from "../functions/_middleware.js";
 
 const root = new URL("../", import.meta.url);
 const read = (p) => Deno.readTextFileSync(new URL(p, root));
@@ -51,15 +60,22 @@ Deno.test("off: /thanks/text is 404", async () => {
   assertEquals((await onRequest(context)).status, 404);
 });
 
-Deno.test("on: home page gets the Text option, Email still the default", async () => {
+const channelMarkup = (html) => html.match(/<fieldset class="opts channel">[\s\S]*?<\/fieldset>/)[0];
+
+Deno.test("on: home page gets the Text option, Text listed first, no channel chosen", async () => {
   const { context, seen } = ctx("/", { TEXT_SIGNUP_OPEN: "true" }, HOME, { headers: { "if-none-match": '"static"' } });
   const res = await onRequest(context);
   const html = await res.text();
   assertEquals(html.includes("<template"), false);
-  assert(html.includes('id="channel-email" checked'));
-  assert(html.includes('id="channel-text">'));
+  const channel = channelMarkup(html);
+  assert(channel.indexOf('id="channel-text"') < channel.indexOf('id="channel-email"'), "Text before Email");
+  assertEquals(/checked/.test(channel), false, "no channel chosen on load");
+  assert(html.includes('<input type="hidden" name="channel_offered" value="yes">'));
   assert(html.includes('name="phone"'));
-  assert(html.includes('name="consent_version" value="sms-consent-v1"'));
+  assert(html.includes('name="consent_version" value="sms-consent-v2"'));
+  assert(html.includes('<input type="hidden" name="client_consent_checked_at" value="">'));
+  assert(html.includes('<input type="hidden" name="client_submitted_at" value="">'));
+  assert(html.includes('<p class="err served" id="join-channel" role="alert">Choose Text or Email.</p>'));
   assert(html.includes('<form class="capture" id="join" method="POST" action="/subscribe" autocomplete="off">'));
   assertEquals(html.includes('maxlength="254" required'), false);
   assertEquals(res.headers.get("etag"), null);
@@ -67,27 +83,80 @@ Deno.test("on: home page gets the Text option, Email still the default", async (
   assertEquals(seen[0].headers.get("if-none-match"), null);
 });
 
-Deno.test("on: the consent box is the preview's, character for character, and unchecked", () => {
+Deno.test("on: the opted-out message carries the START number from the one constant", () => {
+  assertEquals(SMS_SENDER_DISPLAY, "(607) 424-7618");
+  assertEquals(HOME.split(SMS_SENDER_TOKEN).length - 1, 1);
+  assertEquals(HOME.includes(SMS_SENDER_DISPLAY), false, "the static page never carries the number itself");
+  const html = openHome(HOME);
+  assert(html.includes(
+    '<p class="err served" id="join-opted-out" role="alert">This number opted out of Idyll texts. To get them again, text START to (607) 424-7618, then sign up here again.</p>',
+  ));
+  assertEquals(html.includes(SMS_SENDER_TOKEN), false);
+  // No token, or two: the page is not the expected one, so email only.
+  assertEquals(openHome(HOME.replace(SMS_SENDER_TOKEN, "")), null);
+  assertEquals(openHome(HOME.replace("</form>", SMS_SENDER_TOKEN + "</form>")), null);
+});
+
+Deno.test("on: the channel choice and consent box are the preview's, character for character, and unchecked", () => {
   const html = openHome(HOME);
   assertEquals(consentMarkup(html), consentMarkup(PREVIEW));
+  assertEquals(channelMarkup(html), channelMarkup(PREVIEW));
   assert(consentMarkup(html).includes('<input type="checkbox" name="sms_consent" value="yes">'));
   assertEquals(/sms_consent"[^>]*checked/.test(html), false);
   assertEquals(/name="age18"[^>]*checked/.test(html), false);
 });
 
-Deno.test("on: waitlist pages get the on notice; nothing else changes", async () => {
-  for (const [path, page] of [["/waitlist/terms", TERMS], ["/waitlist/privacy/", PRIVACY]]) {
+const TERMS_OFF = WAITLIST_SENTENCES[0][0];
+const TERMS_ON = WAITLIST_SENTENCES[0][1];
+const PRIVACY_OFF = WAITLIST_SENTENCES[1][0];
+const PRIVACY_ON = WAITLIST_SENTENCES[1][1];
+
+Deno.test("the approved edit: 'When text sign-up opens, ' removed and the next word capitalised, nothing else", () => {
+  assertEquals(TERMS_OFF,
+    "When text sign-up opens, New York residents can choose the Text option, enter their own U.S. mobile number, check the separate SMS consent box and submit the form.");
+  assertEquals(TERMS_ON,
+    "New York residents can choose the Text option, enter their own U.S. mobile number, check the separate SMS consent box and submit the form.");
+  assertEquals(PRIVACY_OFF, "When text sign-up opens, only New York residents can opt in.");
+  assertEquals(PRIVACY_ON, "Only New York residents can opt in.");
+  for (const [off, on] of WAITLIST_SENTENCES) {
+    const rest = off.slice("When text sign-up opens, ".length);
+    assertEquals(on, rest[0].toUpperCase() + rest.slice(1));
+  }
+  // The static pages carry the original sentence once each.
+  assertEquals(TERMS.split(TERMS_OFF).length - 1, 1);
+  assertEquals(PRIVACY.split(PRIVACY_OFF).length - 1, 1);
+  assertEquals(TERMS.includes(PRIVACY_OFF), false);
+  assertEquals(PRIVACY.includes(TERMS_OFF), false);
+});
+
+Deno.test("on: waitlist pages get the on notice and the edited sentence together; nothing else changes", async () => {
+  for (const [path, page, off, on] of [
+    ["/waitlist/terms", TERMS, TERMS_OFF, TERMS_ON],
+    ["/waitlist/privacy/", PRIVACY, PRIVACY_OFF, PRIVACY_ON],
+  ]) {
     const { context } = ctx(path, { TEXT_SIGNUP_OPEN: "true" }, page);
     const html = await (await onRequest(context)).text();
-    assertEquals(html, page.replace(NOTICE_OFF, NOTICE_ON));
+    assertEquals(html, page.replace(NOTICE_OFF, NOTICE_ON).replace(off, on));
     assertEquals(html.includes("Only email sign-up is currently open."), false);
+    assertEquals(html.includes("When text sign-up opens"), false);
   }
+});
+
+Deno.test("on: notice and sentence change together or not at all", () => {
+  // Sentence missing or doubled → neither changes (null = the static page is served).
+  assertEquals(openWaitlistNotice(TERMS.replace(TERMS_OFF, "")), null);
+  assertEquals(openWaitlistNotice(TERMS.replace(TERMS_OFF, TERMS_OFF + " " + TERMS_OFF)), null);
+  assertEquals(openWaitlistNotice(TERMS.replace("</main>", PRIVACY_OFF + "</main>")), null);
+  // Notice missing → neither changes.
+  assertEquals(openWaitlistNotice(TERMS.replace(NOTICE_OFF, "")), null);
+  assertEquals(openWaitlistNotice(PRIVACY.replace(NOTICE_OFF, NOTICE_ON)), null);
 });
 
 Deno.test("on: unexpected page shape → original served (email only)", async () => {
   assertEquals(openHome("<html>nothing</html>"), null);
   assertEquals(openHome(HOME.replace("<template data-text-signup>", "<template>")), null);
   assertEquals(openWaitlistNotice("<p>other</p>"), null);
+  assertEquals(openWaitlistNotice("<p>" + NOTICE_OFF + "</p>"), null);
   const { context } = ctx("/", { TEXT_SIGNUP_OPEN: "true" }, "<html>changed</html>");
   assertEquals(await (await onRequest(context)).text(), "<html>changed</html>");
 });

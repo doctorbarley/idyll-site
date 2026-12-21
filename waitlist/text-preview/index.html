@@ -30,9 +30,12 @@
 /* Preview: the button keeps its look but cannot be used. */
 .capture .btn:disabled{cursor:not-allowed;opacity:1}
 .capture .form-notice{font-size:14px;line-height:1.5;color:var(--ink-body);padding-inline:4px}
-/* Email / Text switch without any script. */
+/* Text / Email switch without any script. Text is listed first and neither is
+   chosen when the page loads (sms-consent-v2); until one is, neither channel's
+   fields or notice show. */
 .capture:has(#channel-text:checked) .email-only{display:none}
 .capture:has(#channel-email:checked) .text-only{display:none}
+.capture:not(:has(#channel-text:checked)):not(:has(#channel-email:checked)) :is(.email-only,.text-only){display:none}
 .visually-hidden{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .preview-notice{max-width:720px;margin:0 0 28px}
 </style>
@@ -45,13 +48,7 @@
 <!-- Not a form: no form element, no action, no script. Nothing on this
      page can be submitted or sent. The button is disabled. -->
 <div class="capture" id="opt-in" role="group" aria-label="Waitlist sign-up (preview, cannot be submitted)">
-  <fieldset class="opts channel">
-    <legend>Sign up by</legend>
-    <div class="opts-row">
-      <label class="opt"><input type="radio" name="channel" value="email" id="channel-email"><span>Email</span></label>
-      <label class="opt"><input type="radio" name="channel" value="text" id="channel-text" checked><span>Text</span></label>
-    </div>
-  </fieldset>
+  <fieldset class="opts channel"><legend>Sign up by</legend><div class="opts-row"><label class="opt"><input type="radio" name="channel" value="text" id="channel-text"><span>Text</span></label><label class="opt"><input type="radio" name="channel" value="email" id="channel-email"><span>Email</span></label></div></fieldset>
   <div class="field email-only">
     <label class="field-label" for="email">Email</label>
     <input id="email" name="email" type="email" autocomplete="off" inputmode="email" placeholder="you@email.com" maxlength="254">
