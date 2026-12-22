@@ -83,18 +83,27 @@ Deno.test("on: home page gets the Text option, Text listed first, no channel cho
   assertEquals(seen[0].headers.get("if-none-match"), null);
 });
 
-Deno.test("on: the opted-out message carries the START number from the one constant", () => {
+Deno.test("on: the START hint is the attorney's text, shown to everyone, with the number from the one constant", () => {
   assertEquals(SMS_SENDER_DISPLAY, "(607) 424-7618");
   assertEquals(HOME.split(SMS_SENDER_TOKEN).length - 1, 1);
   assertEquals(HOME.includes(SMS_SENDER_DISPLAY), false, "the static page never carries the number itself");
   const html = openHome(HOME);
-  assert(html.includes(
-    '<p class="err served" id="join-opted-out" role="alert">This number opted out of Idyll texts. To get them again, text START to (607) 424-7618, then sign up here again.</p>',
-  ));
+  // The attorney's wording (Dec 22), character for character.
+  const HINT = "If you opted out, text START to (607) 424-7618 from that phone, then sign up again.";
+  assertEquals(html.split(HINT).length - 1, 1);
+  // A plain hint with the Text fields, not an error: never tied to a submitted number.
+  assert(html.includes(`<p class="hint text-only" id="start-hint">${HINT}</p>`));
   assertEquals(html.includes(SMS_SENDER_TOKEN), false);
   // No token, or two: the page is not the expected one, so email only.
   assertEquals(openHome(HOME.replace(SMS_SENDER_TOKEN, "")), null);
   assertEquals(openHome(HOME.replace("</form>", SMS_SENDER_TOKEN + "</form>")), null);
+});
+
+Deno.test("the page has no number-specific opted-out message, on or off", () => {
+  for (const html of [HOME, openHome(HOME)]) {
+    assertEquals(html.includes("join-opted-out"), false);
+    assertEquals(html.includes("This number opted out"), false);
+  }
 });
 
 Deno.test("on: the channel choice and consent box are the preview's, character for character, and unchecked", () => {

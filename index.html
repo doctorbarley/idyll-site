@@ -169,7 +169,8 @@ form.capture:has(#channel-text):not(:has(#channel-text:checked)):not(:has(#chann
         <label class="field-label" for="email">Email</label>
         <input id="email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="you@email.com" maxlength="254" required aria-describedby="join-err join-notice">
       </div>
-      <template data-text-signup><div class="field text-only">
+      <template data-text-signup><p class="hint text-only" id="start-hint">If you opted out, text START to {{SMS_SENDER}} from that phone, then sign up again.</p>
+  <div class="field text-only">
     <label class="field-label" for="phone">Mobile number</label>
     <input id="phone" name="phone" type="tel" autocomplete="off" inputmode="tel" placeholder="(212) 555-0134" aria-describedby="phone-hint">
     <span class="hint" id="phone-hint">U.S. numbers only.</span>
@@ -189,7 +190,6 @@ form.capture:has(#channel-text):not(:has(#channel-text:checked)):not(:has(#chann
       <p class="err served" id="join-age" role="alert">Confirm you're 18 or older.</p>
       <p class="err served" id="join-retry" role="alert">That didn't go through. Try again in a minute.</p>
       <template data-text-signup><p class="err served" id="join-channel" role="alert">Choose Text or Email.</p>
-      <p class="err served" id="join-opted-out" role="alert">This number opted out of Idyll texts. To get them again, text START to {{SMS_SENDER}}, then sign up here again.</p>
       <p class="err served" id="join-phone" role="alert">Enter a U.S. mobile number.</p>
       <p class="err served" id="join-state" role="alert">Select your state of residence.</p>
       <p class="err served" id="join-other-state" role="alert">Text sign-up is for New York residents only. You can sign up by email instead.</p>
@@ -289,7 +289,7 @@ form.capture:has(#channel-text):not(:has(#channel-text:checked)):not(:has(#chann
     err.textContent = '';
     email.removeAttribute('aria-invalid');
     if (phone) phone.removeAttribute('aria-invalid');
-    if (/^#join-(email|age|retry|channel|opted-out|phone|state|other-state|sms)$/.test(location.hash)) {
+    if (/^#join-(email|age|retry|channel|phone|state|other-state|sms)$/.test(location.hash)) {
       history.replaceState(null, '', location.pathname + location.search);
     }
   }
@@ -353,7 +353,7 @@ form.capture:has(#channel-text):not(:has(#channel-text:checked)):not(:has(#chann
       textChoice.checked = false; emailChoice.checked = false;
       age.checked = false; sms.checked = false;
       checkedAt.value = ''; submittedAt.value = '';
-      if (/^#join-(phone|state|other-state|sms|opted-out)$/.test(location.hash)) textChoice.checked = true;
+      if (/^#join-(phone|state|other-state|sms)$/.test(location.hash)) textChoice.checked = true;
       if (location.hash === '#join-email') emailChoice.checked = true;
     }
   });

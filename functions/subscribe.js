@@ -27,8 +27,9 @@
 //   Text option shown, no channel chosen → /#join-channel ("Choose Text or Email.")
 // Text answers:
 //   stored (new or repeat)           → /thanks/text (the same page each time)
-//   number opted out by STOP         → /#join-opted-out (text START to the sender, then sign up
-//                                      again); the attempt is recorded as blocked, nothing sent
+//   number opted out by STOP         → /#join-retry, the same as any other refusal (the attempt
+//                                      is recorded as blocked, nothing sent); the form never says
+//                                      a number opted out, and shows everyone the START hint
 //   "Another state"                  → /#join-other-state
 //   number not a U.S. mobile number  → /#join-phone
 //   no state chosen                  → /#join-state
@@ -151,15 +152,9 @@ async function textSignup(request, env, form) {
       body: JSON.stringify(body)
     });
     if (res.status === 200) return thanksText(request);
-    if (res.status === 409) {
-      let error = "";
-      try {
-        error = (await res.json()).error;
-      } catch {
-        error = "";
-      }
-      return back(request, error === "opted_out" ? "join-opted-out" : "join-retry");
-    }
+    // 409 (an opted-out number) falls through to the same answer as any other refusal, so the
+    // form never says whether a particular number opted out; the START hint is shown to
+    // everyone near the Text option.
     if (res.status === 422) {
       let error = "";
       try {

@@ -5,7 +5,7 @@
 //    main@b637822) and through the new one, with the same stubbed backend. The redirects
 //    and every backend call must be identical.
 // 2. Text path: switch off stores nothing; field checks; the Edge Function call.
-import { assertEquals } from "jsr:@std/assert@1.0.19";
+import { assert, assertEquals } from "jsr:@std/assert@1.0.19";
 import * as baseline from "./fixtures/subscribe_main_b637822.js";
 import * as current from "../functions/subscribe.js";
 
@@ -151,13 +151,23 @@ Deno.test("text: no channel chosen on the Text-first form → #join-channel, not
   }
 });
 
-Deno.test("text: a number that opted out → #join-opted-out, never the thanks page", async () => {
-  const r = await run(current.onRequestPost, post(TEXT), ON, edge(409, { error: "opted_out" }));
-  assertEquals(r.location, "https://joinidyll.com/#join-opted-out");
-  assertEquals(r.calls.length, 1);
-  for (const backend of [edge(409, { error: "other" }), edge(409, "x"), () => Promise.resolve(new Response("not json", { status: 409 }))]) {
+Deno.test("text: a number that opted out gets the same answer as any other refusal, never the thanks page", async () => {
+  const optedOut = await run(current.onRequestPost, post(TEXT), ON, edge(409, { error: "opted_out" }));
+  assertEquals(optedOut.location, "https://joinidyll.com/#join-retry");
+  assertEquals(optedOut.calls.length, 1);
+  for (const backend of [edge(409, { error: "other" }), edge(409, "x"), () => Promise.resolve(new Response("not json", { status: 409 })),
+                         edge(429, { error: "rate_limited" }), edge(503, { error: "unavailable" })]) {
     const r2 = await run(current.onRequestPost, post(TEXT), ON, backend);
-    assertEquals(r2.location, "https://joinidyll.com/#join-retry");
+    assertEquals(r2.location, optedOut.location, "indistinguishable from other refusals");
+  }
+});
+
+Deno.test("text: the thanks page only when the backend says the number is on the waitlist (200)", async () => {
+  const ok = await run(current.onRequestPost, post(TEXT), ON, edge(200, { ok: true }));
+  assertEquals(ok.location, "https://joinidyll.com/thanks/text");
+  for (const status of [201, 202, 204, 400, 401, 409, 422, 429, 500, 503]) {
+    const r = await run(current.onRequestPost, post(TEXT), ON, edge(status, { ok: true }));
+    assert(!r.location.includes("/thanks"), String(status));
   }
 });
 

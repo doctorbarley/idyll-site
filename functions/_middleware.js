@@ -44,8 +44,9 @@ export const WAITLIST_SENTENCES = [
   ],
 ];
 
-// The number people text START to after opting out. Shown in the home page's opted-out
-// message, whose static copy carries the token in its place. Kept here only.
+// The number people text START to after opting out. Shown in the home page's START hint
+// (shown to everyone near the Text option), whose static copy carries the token in its
+// place. Kept here only.
 export const SMS_SENDER_DISPLAY = "(607) 424-7618";
 export const SMS_SENDER_TOKEN = "{{SMS_SENDER}}";
 
