@@ -2,9 +2,10 @@
 // address bar, posts it to /deletion-status (same origin) and shows the answer.
 // Text is set with textContent only.
 
-// PLACEHOLDER wording (planner's), awaiting the attorney.
+// Wording: inProgress is the attorney's (Dec 22), exactly; noLink is kept as it is on his
+// instruction; the rest is the planner's placeholder.
 export const TEXT = {
-  inProgress: "Your account is closed. Deletion is in progress. We'll confirm deletion separately.",
+  inProgress: "Your account is closed. Your confirmation will appear here once we verify deletion.",
   closedOn: "Account closed: ",
   rateLimited: "Too many tries. Please wait a few minutes and reload this page.",
   noLink: "This link has expired. Contact support@joinidyll.com.",

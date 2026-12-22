@@ -8,7 +8,7 @@ import { assert, assertEquals } from "jsr:@std/assert@1.0.19";
 import { forbidden, linesFor, run, TEXT, tokenFrom } from "../deletion/status.js";
 
 const EXPIRED = "This link has expired. Contact support@joinidyll.com.";
-const IN_PROGRESS = "Your account is closed. Deletion is in progress. We'll confirm deletion separately.";
+const IN_PROGRESS = "Your account is closed. Your confirmation will appear here once we verify deletion.";
 const COMPLETE_TEXT =
   "Idyll Social LLC certifies that, as of December 20, 2026, it has deleted your personal and private account material from its systems and its service providers' systems, including applicable database backups.";
 const STATUS_TEXT =
