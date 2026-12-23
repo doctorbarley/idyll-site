@@ -17,7 +17,7 @@ const PRIVATE = [
 
 const PUBLIC = [
   "/", "/index.html", "/styles.css", "/fonts/fonts.css", "/fonts/font-1.woff2",
-  "/images/icon.png", "/images/favicon-32.png", "/images/apple-touch-icon.png", "/images/discover.webp",
+  "/images/icon.png", "/assets/email/idyll-wordmark.png", "/images/favicon-32.png", "/images/apple-touch-icon.png", "/images/discover.webp",
   "/safety", "/safety/", "/support", "/support/", "/privacy/", "/terms/", "/reset/", "/get/",
   "/thanks", "/thanks/", "/thanks/text", "/waitlist/terms", "/waitlist/privacy",
   "/waitlist/text-preview/", "/waitlist/text-preview/opt-in-375.png", "/waitlist/text-preview/opt-in-1280.png",

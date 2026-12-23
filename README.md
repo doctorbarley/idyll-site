@@ -10,6 +10,7 @@ Static site for Idyll (Idyll Social LLC). Hosted on Cloudflare Pages from this r
 - `legal/sms/v1/` — frozen copy of the screen the carrier first reviewed (sms-consent-v1), kept as the record of what earlier sign-ups saw
 - `legal/sms/v2/` — frozen copy of the current screen (sms-consent-v2): the page, its styles, the two screenshots, the consent text and `MANIFEST.txt` with each file's sha256 and the screen markup hash
 - `styles.css` — brand tokens (see BrandColors.md in the app repo)
+- `assets/email/idyll-wordmark.png` — the wordmark at the top of the account emails (sign-up code, password reset). Its address must not change: the email templates in the Supabase dashboard load it from `https://joinidyll.com/assets/email/idyll-wordmark.png`. Made by `scripts/render-email-wordmark.swift` in the app repo
 - `functions/subscribe.js` — waitlist Pages Function. Email: sends only the email, the 18+ confirmation and the sign-up page to Supabase `join_waitlist_site`. Text: passes the text fields to the `waitlist-text-signup` function in Supabase
 - `functions/_middleware.js` — the text sign-up switch
 - `deletion/` — the deletion link page (`https://joinidyll.com/deletion#<token>`, noindex). `status.js` reads the token from the fragment, removes it from the address bar, posts it to `/deletion-status` and shows the answer (textContent only). Its in-progress line is the attorney's (Dec 22); the other lines are placeholders or kept as they are
