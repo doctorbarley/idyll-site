@@ -1,0 +1,18 @@
+/* /deletion/ only: the app's colours (Theme.swift) and the brown wordmark, no terracotta.
+   appOatGround #F6F2EA page, appCreamCard #E5DCD0 card, appOatDeep #E9E2D8 hairlines,
+   appAccent #49392F text, links and the download button (label appCreamCard). */
+body.deletion-page{
+  --oat:#F6F2EA;--cream:#E5DCD0;--oatdeep:#E9E2D8;--hair:#DED6CA;
+  --ink:#49392F;--body:#49392F;--sec:#49392F;
+  --accent:#49392F;--accent-strong:#49392F;--accent-press:#49392F;--accent-text:#49392F;--accentsoft:#E9E2D8;
+  background:var(--oat);color:var(--ink)
+}
+body.deletion-page a{color:var(--ink)}
+body.deletion-page a:hover{color:var(--ink)}
+body.deletion-page :focus-visible{outline-color:var(--ink)}
+body.deletion-page .site-foot a:hover{color:var(--ink)}
+body.deletion-page .brand img.wordmark-img{width:auto;height:44px;border-radius:0}
+body.deletion-page .site-foot .brand img.wordmark-img{height:32px}
+body.deletion-page .download{display:inline-flex;align-items:center;justify-content:center;min-height:52px;margin-top:8px;padding:0 24px;border-radius:999px;background:var(--ink);color:var(--cream);font-weight:600;text-decoration:none}
+body.deletion-page .download:hover{background:var(--ink);color:var(--cream);text-decoration:underline}
+body.deletion-page .download:focus-visible{outline:3px solid var(--ink);outline-offset:3px}

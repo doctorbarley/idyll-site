@@ -5,7 +5,7 @@
 // textContent only, and the page itself (heading, noscript line, noindex, one same-origin
 // script, no inline script).
 import { assert, assertEquals } from "jsr:@std/assert@1.0.19";
-import { forbidden, linesFor, run, TEXT, tokenFrom } from "../deletion/status.js";
+import { certificateFile, forbidden, linesFor, run, TEXT, tokenFrom } from "../deletion/status.js";
 
 const EXPIRED = "This link has expired. Contact support@joinidyll.com.";
 const IN_PROGRESS = "Your account is closed. Your confirmation will appear here once we verify deletion.";
@@ -22,6 +22,67 @@ Deno.test("placeholder lines are the brief's wording", () => {
   assertEquals(TEXT.failed, "That didn't go through. Try again in a minute.");
   assertEquals(TEXT.inProgress, IN_PROGRESS);
   for (const t of Object.values(TEXT)) assert(!forbidden(t), t);
+});
+
+Deno.test("the one DRAFT label is exact and marked DRAFT in the script", async () => {
+  assertEquals(TEXT.download, "Download certificate");
+  const src = await Deno.readTextFile(new URL("../deletion/status.js", import.meta.url));
+  const at = src.indexOf('download: "Download certificate"');
+  assert(at > 0 && src.slice(Math.max(0, at - 120), at).includes("DRAFT, NOT ATTORNEY-APPROVED"));
+});
+
+Deno.test("certificateFile: complete and status give a dated text file; nothing else does", () => {
+  const complete = certificateFile(page("complete", { certificate: { kind: "complete", subject: "Idyll deletion complete", text: COMPLETE_TEXT, date: "December 20, 2026" } }));
+  assertEquals(complete, {
+    name: "idyll-deletion-certificate-december-20-2026.txt",
+    content: `Idyll deletion complete\n\n${COMPLETE_TEXT}\n`,
+  });
+  assert(complete.content.includes("as of December 20, 2026"), "the certificate shows its date");
+  const status = certificateFile(page("status", { certificate: { kind: "status", subject: "Idyll deletion status", text: STATUS_TEXT, date: "December 20, 2026" } }));
+  assertEquals(status.name, "idyll-deletion-certificate-december-20-2026.txt");
+  assert(status.content.startsWith("Idyll deletion status\n\n"));
+  for (const b of [page("in_progress", { message: IN_PROGRESS }), page("expired"), page("rate_limited"), page("complete"), null, "x",
+                   page("complete", { certificate: cert("complete", "A report was filed.") })]) {
+    assertEquals(certificateFile(b), null);
+  }
+});
+
+Deno.test("run: a certificate shows its text and a Download certificate link to the file", async () => {
+  const { doc, el } = fakeDom();
+  const { win } = fakeWin("#tok123");
+  const made = [];
+  await run(win, doc, () => page("complete", { certificate: { kind: "complete", subject: "Idyll deletion complete", text: COMPLETE_TEXT, date: "December 20, 2026" } }),
+    (file) => { made.push(file); return "blob:test/1"; });
+  assertEquals(el.children.map((c) => c.textContent), [COMPLETE_TEXT, "Download certificate"]);
+  const link = el.children[1];
+  assertEquals(link.tag, "a");
+  assertEquals(link.href, "blob:test/1");
+  assertEquals(link.download, "idyll-deletion-certificate-december-20-2026.txt");
+  assertEquals(made.length, 1);
+  assertEquals(made[0].content, `Idyll deletion complete\n\n${COMPLETE_TEXT}\n`);
+});
+
+Deno.test("run: in progress keeps the exact line and offers no download", async () => {
+  const { doc, el } = fakeDom();
+  const { win } = fakeWin("#tok123");
+  let made = 0;
+  await run(win, doc, () => page("in_progress", { message: IN_PROGRESS }), () => { made++; return "blob:x"; });
+  assertEquals(el.children.map((c) => c.textContent), [IN_PROGRESS]);
+  assertEquals(made, 0);
+});
+
+Deno.test("the page: brown wordmark, the app's colours, no terracotta, no add-address form", async () => {
+  const html = await Deno.readTextFile(new URL("../deletion/index.html", import.meta.url));
+  const css = await Deno.readTextFile(new URL("../deletion/deletion.css", import.meta.url));
+  assert(html.includes('<body class="deletion-page">'));
+  assert(html.includes('<link rel="stylesheet" href="/deletion/deletion.css?v=1">'));
+  assertEquals(html.match(/src="\/assets\/email\/idyll-wordmark.png"/g)?.length, 2);
+  assert(!html.includes("/images/icon.png"));
+  assert(!/<form\b|<input\b|address|code/i.test(html.replace(/<footer[\s\S]*<\/footer>/, "")), "no add-address form or code step");
+  assert(css.includes("--oat:#F6F2EA") && css.includes("--ink:#49392F") && css.includes("--accent:#49392F"));
+  for (const terracotta of ["C0704F", "A85C3D", "8F4E33", "8A4A30", "9C5334", "F7E4D9"]) {
+    assert(!css.toUpperCase().includes(terracotta), terracotta);
+  }
 });
 
 Deno.test("in_progress: the message as returned, then the closure date when present", () => {
