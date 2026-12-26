@@ -21,6 +21,9 @@
   6. No page loads a third-party script, and no site file names the messaging provider.
   7. No visitor-reachable file names the backend provider or its hostname. Reachable: every
      repo file except .git/, functions/ and what functions/[[path]].js answers 404 for.
+  8. Provider marks in images: the one allowed mark is the Apple Maps attribution MapKit draws
+     on Apple's own map in images/discover.webp (pinned by sha256; Tim, 2026-12-26). No other
+     image may show a provider mark, and checks 6 and 7 still apply to every file.
 """
 import hashlib
 import html.parser
@@ -105,6 +108,19 @@ BACKEND_NEEDLES = {
     20: "b911ad880a152a15e3a966ae26edabb680f6da17b3809d6a1f36c0eb42146fba",
 }
 found_count = [0]
+
+# 8. Provider marks in images. Checks 6 and 7 read bytes, not pixels, so an image that shows a
+# provider's name or logo is listed here by path and sha256. There is one exception, and only
+# for this mark: the Apple Maps logo and "Legal" link that MapKit draws on Apple's own map, in
+# the bottom-left of the home page's Discover screenshot. It is required map attribution and
+# names no backend or vendor (Tim's decision, 2026-12-26). Any other provider name or logo,
+# in text or in an image, is still not allowed; checks 6 and 7 still read this file too.
+# Changing the image changes its hash and fails here until the new image is looked at again.
+MAP_ATTRIBUTION = "Apple Maps attribution on Apple's own map"
+PROVIDER_MARK_IMAGES = {
+    "images/discover.webp": (MAP_ATTRIBUTION,
+                             "c4e5039ab5f6365e5ee81524aa36c22f356943a930eb5e2175eb79f52a67f53b"),
+}
 
 
 def private_rules():
@@ -264,6 +280,19 @@ def main():
     for rel in found:
         ok(False, "%s names the backend provider or its hostname (visitors can reach it)" % rel)
     print("7. backend name: %d visitor-reachable files checked, %d name it" % (found_count[0], len(found)))
+
+    # 8. Images that show a provider mark: only the map attribution, only on the listed image.
+    rules = private_rules()
+    for rel, (mark, digest) in sorted(PROVIDER_MARK_IMAGES.items()):
+        ok(mark == MAP_ATTRIBUTION, "%s: only Apple's map attribution is allowed, not %r" % (rel, mark))
+        ok(os.path.isfile(os.path.join(ROOT, rel)), "%s is listed as showing a provider mark but is missing" % rel)
+        if os.path.isfile(os.path.join(ROOT, rel)):
+            ok(reachable(rel, rules), "%s is listed but visitors cannot reach it" % rel)
+            actual = hashlib.sha256(read(rel, "rb")).hexdigest()
+            ok(actual == digest, "%s changed (sha256 %s): look at the new image, then update its hash"
+               % (rel, actual))
+    ok(len(PROVIDER_MARK_IMAGES) == 1, "only the Discover map screenshot may show a provider mark")
+    print("8. provider marks in images: %d allowed (%s)" % (len(PROVIDER_MARK_IMAGES), MAP_ATTRIBUTION))
 
     if failures:
         print("FAILED")
