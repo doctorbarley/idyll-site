@@ -83,6 +83,10 @@ Deno.test("the page: brown wordmark, the app's colours, no terracotta, no add-ad
   const tokens = await Deno.readTextFile(new URL("../tokens.css", import.meta.url));
   assert(tokens.includes("--oat-ground:#F6F2EA") && tokens.includes("--ink:#49392F") && tokens.includes("--accent:#49392F"));
   assert(!/#[0-9a-f]{3,8}\b/i.test(css), "deletion.css carries a colour of its own");
+  // The card and heading are the site's shared ones (Dec 26 follow-up): no overrides here.
+  assert(!/\.card\b/.test(css), "deletion.css overrides the card");
+  assert(!/(^|[\s,}])h1\b/.test(css), "deletion.css overrides the heading");
+  assert(!/--cream-card|--hairline/.test(css), "deletion.css remaps the card colour or edge");
   for (const terracotta of ["C0704F", "A85C3D", "8F4E33", "8A4A30", "9C5334", "F7E4D9"]) {
     assert(!css.toUpperCase().includes(terracotta), terracotta);
     assert(!tokens.toUpperCase().includes(terracotta), terracotta);

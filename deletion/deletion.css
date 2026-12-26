@@ -1,11 +1,9 @@
 /* /deletion/ only. Colours come from the shared tokens (/tokens.css, via /styles.css);
-   this file holds no colour values of its own. It keeps the page exactly as it looked
-   when it was restyled on Dec 23: every text in appAccent, the card in appOnAccent with
-   no edge, header and footer lines in appOatDeep, the 22px card corner and the
-   Fraunces 500 heading, and the brown wordmark image in place of the symbol tile. */
-body.deletion-page{--ink-body:var(--ink);--cream-card:var(--on-accent);--hairline:var(--oat-deep)}
-body.deletion-page .card{border:0;border-radius:22px}
-body.deletion-page h1{font-weight:500;font-size:clamp(38px,5vw,60px);line-height:1.05;letter-spacing:-.015em;font-variation-settings:'opsz' 48}
+   this file holds no colour values of its own. The card and heading are the site's
+   shared ones (cream card, hairline edge, 32px corners; Fraunces SemiBold heading).
+   Kept here: every text in appAccent, and the brown wordmark image in place of the
+   symbol tile. */
+body.deletion-page{--ink-body:var(--ink)}
 body.deletion-page .brand img.wordmark-img{width:auto;height:44px;border-radius:0;outline:0}
 body.deletion-page .site-foot .brand img.wordmark-img{height:32px}
 body.deletion-page .download{display:inline-flex;align-items:center;justify-content:center;min-height:52px;margin-top:8px;padding:0 24px;border-radius:var(--radius-pill);background:var(--accent);color:var(--on-accent);font-weight:600;text-decoration:none}
