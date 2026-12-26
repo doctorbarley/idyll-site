@@ -65,7 +65,8 @@ Deno.test("every file in the repo is either a known internal file or public", as
   const files = await walk("../");
   const priv = files.filter(isPrivate).filter((f) => !f.endsWith(".DS_Store")).sort();
   const expected = files.filter((f) =>
-    f === "/README.md" || f === "/.gitignore" || f.startsWith("/tests/") || f.startsWith("/legal/")
+    f === "/README.md" || f === "/.gitignore" || f.startsWith("/tests/") || f.startsWith("/legal/") ||
+    f.startsWith("/.design/") // design screenshots: a dot-folder, so already private
   ).filter((f) => !f.endsWith(".DS_Store")).sort();
   assertEquals(priv, expected);
   for (const f of ["/index.html", "/waitlist/text-preview/index.html", "/waitlist/text-preview/opt-in-375.png",

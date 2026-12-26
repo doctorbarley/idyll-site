@@ -1,0 +1,61 @@
+/* The site's one set of design tokens, from the app's Theme.swift (theme build 2, Dec 24).
+   Loaded by every page: /styles.css imports it, and the home page links it directly.
+   Pages use these variables and carry no colours of their own. */
+:root{
+  color-scheme:only light;
+
+  /* Surfaces */
+  --oat-ground:#F6F2EA;   /* appOatGround: page */
+  --cream-card:#FBF8F2;   /* appCreamCard: cards, always with the hairline edge */
+  --oat-deep:#E9E2D8;     /* appOatDeep: wells, fields */
+  --blush-panel:#EDE6DC;  /* appBlushPanel: notices */
+  --hairline:#CFC3B3;     /* appHairline: card and pill edges, dividers */
+
+  /* Ink */
+  --ink:#49392F;          /* appAccent: headings and strong text */
+  --ink-body:#57473C;     /* appInkBody: body copy and secondary text (the app's
+                             #827568 secondary grey is under 4.5:1 on these surfaces) */
+  --ink-placeholder:#6E6155; /* site only: the app's #88796B placeholder is 3.3:1 on a
+                             field; this is the nearest shade of it at AA (4.7:1) */
+  --accent:#49392F;       /* appAccent: primary buttons, links, focus, selected */
+  --on-accent:#E5DCD0;    /* appOnAccent: label on an appAccent fill */
+  --accent-soft:#D2C4B3;  /* appAccentSoft: small status pill */
+  --error:#8E3A2C;        /* appError: inline errors */
+  --destructive:#6E3427;  /* appDestructive */
+  --shadow-lift:rgba(73,57,47,.30); /* appAccent at 30%: the phone screenshots' lift shadow */
+
+  /* Shape (DesignMetrics.Radius) */
+  --radius-card:32px;
+  --radius-well:20px;
+  --radius-input:22px;
+  --radius-pill:999px;
+
+  /* Type: the app's families. Outfit for body and UI (Regular 400, Medium 500,
+     SemiBold 600); Fraunces SemiBold upright for display headlines, as the app's
+     intro statements (Fraunces 72pt SemiBold). Both self-hosted in /fonts/. */
+  --font-ui:'Outfit',system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+  --font-display:'Fraunces',Georgia,'Times New Roman',serif;
+  --display-axes:'opsz' 72;
+
+  /* Older names the pages and frozen copies already use, mapped to the tokens. */
+  --oat:var(--oat-ground);--ground:var(--oat-ground);
+  --cream:var(--cream-card);--card:var(--cream-card);
+  --oatdeep:var(--oat-deep);
+  --hair:var(--hairline);
+  --body:var(--ink-body);--sec:var(--ink-body);
+  --accent-strong:var(--accent);--accent-press:var(--accent);--accent-text:var(--accent);
+  --accentsoft:var(--blush-panel);
+  --dest:var(--destructive);
+  --blush:var(--blush-panel);
+  --sage:var(--accent);
+  --display:var(--font-display);--ui:var(--font-ui);
+}
+
+/* The wordmark: the app's brown "idyll" with its swash (images/wordmark.svg, the same
+   trace as the app's Wordmark asset) drawn over the existing <span class="wordmark">idyll</span>.
+   The text stays in the page for screen readers and shows if images are off. */
+.wordmark{display:inline-block;width:66px;height:44px;flex:none;background:url(/images/wordmark.svg) left center/contain no-repeat;color:transparent;font-size:16px;line-height:44px;overflow:hidden;white-space:nowrap;text-indent:-9999px;vertical-align:middle}
+.site-foot .wordmark{width:48px;height:32px;line-height:32px}
+@media (forced-colors:active){
+  .wordmark{background:none;color:CanvasText;text-indent:0;width:auto;font-family:var(--font-display);font-style:italic;font-size:26px}
+}

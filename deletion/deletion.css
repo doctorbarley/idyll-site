@@ -1,18 +1,13 @@
-/* /deletion/ only: the app's colours (Theme.swift) and the brown wordmark, no terracotta.
-   appOatGround #F6F2EA page, appCreamCard #E5DCD0 card, appOatDeep #E9E2D8 hairlines,
-   appAccent #49392F text, links and the download button (label appCreamCard). */
-body.deletion-page{
-  --oat:#F6F2EA;--cream:#E5DCD0;--oatdeep:#E9E2D8;--hair:#DED6CA;
-  --ink:#49392F;--body:#49392F;--sec:#49392F;
-  --accent:#49392F;--accent-strong:#49392F;--accent-press:#49392F;--accent-text:#49392F;--accentsoft:#E9E2D8;
-  background:var(--oat);color:var(--ink)
-}
-body.deletion-page a{color:var(--ink)}
-body.deletion-page a:hover{color:var(--ink)}
-body.deletion-page :focus-visible{outline-color:var(--ink)}
-body.deletion-page .site-foot a:hover{color:var(--ink)}
-body.deletion-page .brand img.wordmark-img{width:auto;height:44px;border-radius:0}
+/* /deletion/ only. Colours come from the shared tokens (/tokens.css, via /styles.css);
+   this file holds no colour values of its own. It keeps the page exactly as it looked
+   when it was restyled on Dec 23: every text in appAccent, the card in appOnAccent with
+   no edge, header and footer lines in appOatDeep, the 22px card corner and the
+   Fraunces 500 heading, and the brown wordmark image in place of the symbol tile. */
+body.deletion-page{--ink-body:var(--ink);--cream-card:var(--on-accent);--hairline:var(--oat-deep)}
+body.deletion-page .card{border:0;border-radius:22px}
+body.deletion-page h1{font-weight:500;font-size:clamp(38px,5vw,60px);line-height:1.05;letter-spacing:-.015em;font-variation-settings:'opsz' 48}
+body.deletion-page .brand img.wordmark-img{width:auto;height:44px;border-radius:0;outline:0}
 body.deletion-page .site-foot .brand img.wordmark-img{height:32px}
-body.deletion-page .download{display:inline-flex;align-items:center;justify-content:center;min-height:52px;margin-top:8px;padding:0 24px;border-radius:999px;background:var(--ink);color:var(--cream);font-weight:600;text-decoration:none}
-body.deletion-page .download:hover{background:var(--ink);color:var(--cream);text-decoration:underline}
-body.deletion-page .download:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+body.deletion-page .download{display:inline-flex;align-items:center;justify-content:center;min-height:52px;margin-top:8px;padding:0 24px;border-radius:var(--radius-pill);background:var(--accent);color:var(--on-accent);font-weight:600;text-decoration:none}
+body.deletion-page .download:hover{background:var(--accent);color:var(--on-accent);text-decoration:underline}
+body.deletion-page .download:focus-visible{outline:3px solid var(--accent);outline-offset:3px}

@@ -79,9 +79,13 @@ Deno.test("the page: brown wordmark, the app's colours, no terracotta, no add-ad
   assertEquals(html.match(/src="\/assets\/email\/idyll-wordmark.png"/g)?.length, 2);
   assert(!html.includes("/images/icon.png"));
   assert(!/<form\b|<input\b|address|code/i.test(html.replace(/<footer[\s\S]*<\/footer>/, "")), "no add-address form or code step");
-  assert(css.includes("--oat:#F6F2EA") && css.includes("--ink:#49392F") && css.includes("--accent:#49392F"));
+  // The colours live in the shared tokens; deletion.css carries none of its own.
+  const tokens = await Deno.readTextFile(new URL("../tokens.css", import.meta.url));
+  assert(tokens.includes("--oat-ground:#F6F2EA") && tokens.includes("--ink:#49392F") && tokens.includes("--accent:#49392F"));
+  assert(!/#[0-9a-f]{3,8}\b/i.test(css), "deletion.css carries a colour of its own");
   for (const terracotta of ["C0704F", "A85C3D", "8F4E33", "8A4A30", "9C5334", "F7E4D9"]) {
     assert(!css.toUpperCase().includes(terracotta), terracotta);
+    assert(!tokens.toUpperCase().includes(terracotta), terracotta);
   }
 });
 
