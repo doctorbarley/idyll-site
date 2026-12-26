@@ -1,0 +1,14 @@
+Text sign-up form on the live home page after the site restyle of 2026-12-26 (commit 8b141f3).
+Not a frozen copy and not part of any MANIFEST: legal/sms/v1/ and legal/sms/v2/ are unchanged and
+waitlist/text-preview/ still shows the registered screenshots.
+
+Only colours and fonts changed. Wording, checkboxes, links and their order are the registered v2
+screen (tests/check_site.py check 2: screen markup sha256 603b8aa7...5fbc, unchanged).
+
+opt-in-375-restyled.png   375px wide, 2x
+opt-in-1280-restyled.png  1280px wide, 2x
+Taken from joinidyll.com as served on 2026-12-26 (text sign-up on), with Text chosen as in the
+registered screenshots (the page clears the choice on load, so it was ticked by a script in a
+local copy of the served page and files). The line "If you opted out, text START to ..." under
+the channel choice is the attorney's hint added on 2026-12-22; it is on the live form, not in the
+v2 preview.
