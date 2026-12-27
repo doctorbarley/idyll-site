@@ -10,23 +10,22 @@ html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--oat-ground);color:var(--ink);font-family:var(--font-ui);font-size:17px;font-weight:400;line-height:1.55;-webkit-font-smoothing:antialiased}
 .wrap{max-width:1080px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
 h1,h2,h3{text-wrap:balance;margin:0;font-variant-ligatures:none;font-feature-settings:"liga" 0,"clig" 0}
-.hero h1,.sec h2,.again h2{font-variation-settings:var(--display-axes)}
 p{margin:0}
 .eyebrow{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-body);font-weight:500}
 
 .site-head{border-bottom:1px solid var(--hairline)}
 .site-head .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:22px}
-.brand{display:flex;align-items:center;gap:12px;text-decoration:none}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none}
 /* The symbol beside the wordmark: a plain mark (/images/icon.png, transparent, #49392F), no tile.
    Its ink fills the square image's width and 79% of its height. Header: wordmark 36px tall
-   (tokens.css), symbol 40px (ink 40x32); footer: wordmark 26px, symbol 29px (ink 29x23).
-   Raised so the symbol centres on the wordmark's letters (ascender to baseline), not on the
-   wordmark's box, which also holds the swash below. */
-.brand img{width:40px;height:40px;position:relative;top:-6.5px}
+   (tokens.css), symbol 33px (ink 33x26), a touch smaller than the word; footer: wordmark 26px,
+   symbol 24px (ink 24x19). Raised so the symbol centres on the wordmark's letters (ascender to
+   baseline), not on the wordmark's box, which also holds the swash below. */
+.brand img{width:33px;height:33px;position:relative;top:-6.5px}
 .pill{font-size:13px;font-weight:500;background:var(--accent-soft);color:var(--ink);padding:7px 14px;border-radius:999px;white-space:nowrap}
 
 .hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center;padding-block:28px 72px}
-.hero h1{font-family:var(--font-display);font-weight:600;font-size:clamp(44px,6.4vw,74px);line-height:1.03;letter-spacing:-.015em}
+.hero h1{font-family:var(--font-ui);font-weight:600;font-size:clamp(44px,6.4vw,74px);line-height:1.02;letter-spacing:-.035em;color:var(--ink)}
 .hero h1 em{font-style:normal}
 .lede{font-size:19px;color:var(--ink-body);margin-top:16px;max-width:32ch}
 
@@ -87,7 +86,7 @@ form.capture:has(#channel-text):not(:has(#channel-text:checked)):not(:has(#chann
 
 .sec{padding-block:64px}
 .sec-head{max-width:60ch;margin-bottom:40px}
-.sec h2{font-family:var(--font-display);font-weight:600;font-size:clamp(30px,4vw,42px);line-height:1.1;letter-spacing:-.01em;margin-top:8px}
+.sec h2{font-family:var(--font-ui);font-weight:600;font-size:clamp(30px,4vw,42px);line-height:1.08;letter-spacing:-.025em;color:var(--ink);margin-top:8px}
 .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:32px}
 .step{display:flex;flex-direction:column;gap:22px}
 .step .drift{width:min(260px,100%)}
@@ -106,13 +105,13 @@ form.capture:has(#channel-text):not(:has(#channel-text:checked)):not(:has(#chann
 .text-link:hover{color:var(--ink)}
 
 .again{text-align:center;padding-block:72px 80px}
-.again h2{font-family:var(--font-display);font-weight:600;font-size:clamp(32px,5vw,50px);line-height:1.1;margin-top:10px}
+.again h2{font-family:var(--font-ui);font-weight:600;font-size:clamp(32px,5vw,50px);line-height:1.06;letter-spacing:-.03em;color:var(--ink);margin-top:10px}
 .again .btn{display:inline-flex;margin-top:28px;min-width:260px}
 
 .site-foot{border-top:1px solid var(--hairline)}
 .site-foot .wrap{padding-block:28px;display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center;font-size:14px;color:var(--ink-body)}
-.site-foot .brand{gap:10px}
-.site-foot .brand img{width:29px;height:29px;top:-5px}
+.site-foot .brand{gap:8px}
+.site-foot .brand img{width:24px;height:24px;top:-5px}
 .site-foot nav{display:flex;flex-wrap:wrap;gap:6px 18px;margin-left:auto}
 .site-foot nav a{color:var(--ink-body);text-decoration:none;padding-block:6px}
 .site-foot nav a:hover{color:var(--ink);text-decoration:underline}
