@@ -1,4 +1,4 @@
-@import url("/tokens.css");
+@import url("/tokens.css?v=2");
 /* Shared page styles. Every colour, radius and font comes from /tokens.css (the app's Theme). */
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -6,7 +6,7 @@ body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:var
 body>main{flex:1 0 auto}
 a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:3px}
 a:hover{color:var(--ink);text-decoration-thickness:2px}
-h1,h2,h3{font-variant-ligatures:none;text-wrap:balance}
+h1,h2,h3{font-variant-ligatures:none;font-feature-settings:"liga" 0,"clig" 0;text-wrap:balance}
 :focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:6px}
 
 .wrap-wide{max-width:1120px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
@@ -14,12 +14,13 @@ h1,h2,h3{font-variant-ligatures:none;text-wrap:balance}
 
 .site-head{border-bottom:1px solid var(--hairline);background:var(--oat-ground)}
 .site-head .wrap-wide{display:flex;align-items:center;gap:12px 32px;flex-wrap:wrap;padding-top:18px;padding-bottom:18px}
-.brand{display:flex;align-items:center;gap:10px;text-decoration:none}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none}
 /* The symbol beside the wordmark: a plain mark (/images/icon.png, transparent, #49392F), no tile.
-   Its ink is 79% of the square image's height. Sized so the ink height (27px header, 20px
-   footer) matches the wordmark's letters from ascender to baseline, and raised so it sits
-   level with them rather than with the wordmark's box, which also holds the swash below. */
-.brand img{width:34px;height:34px;position:relative;top:-8px}
+   Its ink fills the square image's width and 79% of its height. Header: wordmark 36px tall
+   (tokens.css), symbol 40px (ink 40x32); footer: wordmark 26px, symbol 29px (ink 29x23).
+   Raised so the symbol centres on the wordmark's letters (ascender to baseline), not on the
+   wordmark's box, which also holds the swash below. */
+.brand img{width:40px;height:40px;position:relative;top:-6.5px}
 .site-nav{display:flex;flex-wrap:wrap;gap:4px 26px;margin-left:auto;font-size:15px}
 .site-nav a{color:var(--ink-body);text-decoration:none;padding:10px 0;border-bottom:2px solid transparent}
 .site-nav a:hover{color:var(--ink)}
@@ -80,8 +81,8 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accent)}
 
 .site-foot{border-top:1px solid var(--hairline);color:var(--ink-body);font-size:14px}
 .site-foot .wrap-wide{display:flex;flex-wrap:wrap;align-items:center;gap:12px 28px;padding-top:28px;padding-bottom:32px}
-.site-foot .brand{gap:8px}
-.site-foot .brand img{width:25px;height:25px;top:-6px}
+.site-foot .brand{gap:10px}
+.site-foot .brand img{width:29px;height:29px;top:-5px}
 .site-foot nav{display:flex;flex-wrap:wrap;gap:4px 20px;margin-left:auto}
 .site-foot a{color:var(--ink-body);text-decoration:none;padding:8px 0}
 .site-foot a:hover{color:var(--ink);text-decoration:underline}

@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Idyll — The date comes first</title><meta name="description" content="Idyll is a dating app where you post a real date spot and the host picks who joins. Launching in New York City.">
 <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32.png">
 <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
-<link rel="stylesheet" href="/fonts/fonts.css"><link rel="stylesheet" href="/tokens.css">
+<link rel="stylesheet" href="/fonts/fonts.css"><link rel="stylesheet" href="/tokens.css?v=2">
 <script>document.documentElement.classList.add('js')</script>
 <style>
 /* Colours, radii and fonts: /tokens.css (the app's Theme). */
@@ -9,19 +9,20 @@
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--oat-ground);color:var(--ink);font-family:var(--font-ui);font-size:17px;font-weight:400;line-height:1.55;-webkit-font-smoothing:antialiased}
 .wrap{max-width:1080px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
-h1,h2,h3{text-wrap:balance;margin:0;font-variant-ligatures:none}
+h1,h2,h3{text-wrap:balance;margin:0;font-variant-ligatures:none;font-feature-settings:"liga" 0,"clig" 0}
 .hero h1,.sec h2,.again h2{font-variation-settings:var(--display-axes)}
 p{margin:0}
 .eyebrow{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-body);font-weight:500}
 
 .site-head{border-bottom:1px solid var(--hairline)}
 .site-head .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:22px}
-.brand{display:flex;align-items:center;gap:10px;text-decoration:none}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none}
 /* The symbol beside the wordmark: a plain mark (/images/icon.png, transparent, #49392F), no tile.
-   Its ink is 79% of the square image's height. Sized so the ink height (27px header, 20px
-   footer) matches the wordmark's letters from ascender to baseline, and raised so it sits
-   level with them rather than with the wordmark's box, which also holds the swash below. */
-.brand img{width:34px;height:34px;position:relative;top:-8px}
+   Its ink fills the square image's width and 79% of its height. Header: wordmark 36px tall
+   (tokens.css), symbol 40px (ink 40x32); footer: wordmark 26px, symbol 29px (ink 29x23).
+   Raised so the symbol centres on the wordmark's letters (ascender to baseline), not on the
+   wordmark's box, which also holds the swash below. */
+.brand img{width:40px;height:40px;position:relative;top:-6.5px}
 .pill{font-size:13px;font-weight:500;background:var(--accent-soft);color:var(--ink);padding:7px 14px;border-radius:999px;white-space:nowrap}
 
 .hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center;padding-block:28px 72px}
@@ -110,8 +111,8 @@ form.capture:has(#channel-text):not(:has(#channel-text:checked)):not(:has(#chann
 
 .site-foot{border-top:1px solid var(--hairline)}
 .site-foot .wrap{padding-block:28px;display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center;font-size:14px;color:var(--ink-body)}
-.site-foot .brand{gap:8px}
-.site-foot .brand img{width:25px;height:25px;top:-6px}
+.site-foot .brand{gap:10px}
+.site-foot .brand img{width:29px;height:29px;top:-5px}
 .site-foot nav{display:flex;flex-wrap:wrap;gap:6px 18px;margin-left:auto}
 .site-foot nav a{color:var(--ink-body);text-decoration:none;padding-block:6px}
 .site-foot nav a:hover{color:var(--ink);text-decoration:underline}
@@ -144,7 +145,7 @@ form.capture:has(#channel-text):not(:has(#channel-text:checked)):not(:has(#chann
 </style>
 </head><body>
 <header class="site-head"><div class="wrap">
-  <a class="brand" href="/"><img src="/images/icon.png" width="36" height="36" alt=""><span class="wordmark">idyll</span></a>
+  <a class="brand" href="/"><img src="/images/icon.png?v=2" width="36" height="36" alt=""><span class="wordmark">idyll</span></a>
   <span class="pill">Coming to New York City</span>
 </div></header>
 
@@ -249,7 +250,7 @@ form.capture:has(#channel-text):not(:has(#channel-text:checked)):not(:has(#chann
 </main>
 
 <footer class="site-foot"><div class="wrap">
-  <a class="brand" href="/"><img src="/images/icon.png" width="26" height="26" alt=""><span class="wordmark" style="font-size:20px">idyll</span></a>
+  <a class="brand" href="/"><img src="/images/icon.png?v=2" width="26" height="26" alt=""><span class="wordmark" style="font-size:20px">idyll</span></a>
   <span>© 2026 Idyll Social LLC · 18+</span>
   <nav aria-label="Footer"><a href="/safety">Safety</a><a href="/waitlist/privacy">Privacy policy</a><a href="/waitlist/terms">Terms</a><a href="/support">Support</a><a href="mailto:support@joinidyll.com">support@joinidyll.com</a></nav>
 </div></footer>

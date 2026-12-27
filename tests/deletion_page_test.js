@@ -75,7 +75,7 @@ Deno.test("the page: brown wordmark, the app's colours, no terracotta, no add-ad
   const html = await Deno.readTextFile(new URL("../deletion/index.html", import.meta.url));
   const css = await Deno.readTextFile(new URL("../deletion/deletion.css", import.meta.url));
   assert(html.includes('<body class="deletion-page">'));
-  assert(html.includes('<link rel="stylesheet" href="/deletion/deletion.css?v=1">'));
+  assert(html.includes('<link rel="stylesheet" href="/deletion/deletion.css?v=2">'));
   assertEquals(html.match(/src="\/assets\/email\/idyll-wordmark.png"/g)?.length, 2);
   assert(!html.includes("/images/icon.png"));
   assert(!/<form\b|<input\b|address|code/i.test(html.replace(/<footer[\s\S]*<\/footer>/, "")), "no add-address form or code step");

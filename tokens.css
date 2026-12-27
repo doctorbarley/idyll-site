@@ -54,8 +54,8 @@
 /* The wordmark: the app's brown "idyll" with its swash (images/wordmark.svg, the same
    trace as the app's Wordmark asset) drawn over the existing <span class="wordmark">idyll</span>.
    The text stays in the page for screen readers and shows if images are off. */
-.wordmark{display:inline-block;width:66px;height:44px;flex:none;background:url(/images/wordmark.svg) left center/contain no-repeat;color:transparent;font-size:16px;line-height:44px;overflow:hidden;white-space:nowrap;text-indent:-9999px;vertical-align:middle}
-.site-foot .wordmark{width:48px;height:32px;line-height:32px}
+.wordmark{display:inline-block;width:54px;height:36px;flex:none;background:url(/images/wordmark.svg) left center/contain no-repeat;color:transparent;font-size:16px;line-height:36px;overflow:hidden;white-space:nowrap;text-indent:-9999px;vertical-align:middle}
+.site-foot .wordmark{width:39px;height:26px;line-height:26px}
 @media (forced-colors:active){
   .wordmark{background:none;color:CanvasText;text-indent:0;width:auto;font-family:var(--font-display);font-style:italic;font-size:26px}
 }
