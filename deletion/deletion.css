@@ -4,7 +4,7 @@
    Kept here: every text in appAccent, and the brown wordmark image in place of the
    symbol tile. */
 body.deletion-page{--ink-body:var(--ink)}
-body.deletion-page .brand img.wordmark-img{width:auto;height:44px;border-radius:0;outline:0}
+body.deletion-page .brand img.wordmark-img{width:auto;height:44px;top:0}
 body.deletion-page .site-foot .brand img.wordmark-img{height:32px}
 body.deletion-page .download{display:inline-flex;align-items:center;justify-content:center;min-height:52px;margin-top:8px;padding:0 24px;border-radius:var(--radius-pill);background:var(--accent);color:var(--on-accent);font-weight:600;text-decoration:none}
 body.deletion-page .download:hover{background:var(--accent);color:var(--on-accent);text-decoration:underline}

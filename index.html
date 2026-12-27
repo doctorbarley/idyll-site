@@ -17,7 +17,11 @@ p{margin:0}
 .site-head{border-bottom:1px solid var(--hairline)}
 .site-head .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:22px}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none}
-.brand img{width:36px;height:36px;border-radius:9px;outline:1px solid var(--hairline);outline-offset:-1px}
+/* The symbol beside the wordmark: a plain mark (/images/icon.png, transparent, #49392F), no tile.
+   Its ink is 79% of the square image's height. Sized so the ink height (27px header, 20px
+   footer) matches the wordmark's letters from ascender to baseline, and raised so it sits
+   level with them rather than with the wordmark's box, which also holds the swash below. */
+.brand img{width:34px;height:34px;position:relative;top:-8px}
 .pill{font-size:13px;font-weight:500;background:var(--accent-soft);color:var(--ink);padding:7px 14px;border-radius:999px;white-space:nowrap}
 
 .hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center;padding-block:28px 72px}
@@ -106,7 +110,8 @@ form.capture:has(#channel-text):not(:has(#channel-text:checked)):not(:has(#chann
 
 .site-foot{border-top:1px solid var(--hairline)}
 .site-foot .wrap{padding-block:28px;display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center;font-size:14px;color:var(--ink-body)}
-.site-foot .brand img{width:26px;height:26px;border-radius:7px}
+.site-foot .brand{gap:8px}
+.site-foot .brand img{width:25px;height:25px;top:-6px}
 .site-foot nav{display:flex;flex-wrap:wrap;gap:6px 18px;margin-left:auto}
 .site-foot nav a{color:var(--ink-body);text-decoration:none;padding-block:6px}
 .site-foot nav a:hover{color:var(--ink);text-decoration:underline}
