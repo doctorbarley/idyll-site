@@ -7,3 +7,5 @@ Symbol: header 33px (ink 33x26), footer 24px (ink 24x19), wordmark unchanged (36
 before/: live before this change. after/: local. home-1280-top and support-1280-top are the top of
 each page at 1280 (device scale 2); first-closeup is "first." in the home headline; the rest are
 header and footer crops at 375 and 1280.
+
+live/: the live site after 52d1577, fetched fresh: header and footer at 375 and 1280 for home, /support/ and the text sign-up preview; the top of the home page at 375 and 1280; headline close-ups at both widths.
