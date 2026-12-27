@@ -15,12 +15,13 @@ h1,h2,h3{font-variant-ligatures:none;font-feature-settings:"liga" 0,"clig" 0;tex
 .site-head{border-bottom:1px solid var(--hairline);background:var(--oat-ground)}
 .site-head .wrap-wide{display:flex;align-items:center;gap:12px 32px;flex-wrap:wrap;padding-top:18px;padding-bottom:18px}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none}
-/* The symbol beside the wordmark: a plain mark (/images/icon.png, transparent, #49392F), no tile.
-   Its ink fills the square image's width and 79% of its height. Header: wordmark 36px tall
-   (tokens.css), symbol 33px (ink 33x26), a touch smaller than the word; footer: wordmark 26px,
-   symbol 24px (ink 24x19). Raised so the symbol centres on the wordmark's letters (ascender to
-   baseline), not on the wordmark's box, which also holds the swash below. */
-.brand img{width:33px;height:33px;position:relative;top:-6.5px}
+/* The header and footer show the wordmark alone (Tim, Dec 26). The symbol image
+   (/images/icon.png) is still in the markup of every page, including the frozen copies, so it is
+   hidden here: display:none takes it out of the layout (no gap; the wordmark sits at the left
+   edge) and out of the accessibility tree. The deletion page's brand image is the wordmark itself
+   (.wordmark-img) and stays. The wordmark keeps its size (header 36px, footer 26px, tokens.css);
+   its SVG is cropped to the ink, so centring its box centres the letters and swash together. */
+.brand img:not(.wordmark-img){display:none}
 .site-nav{display:flex;flex-wrap:wrap;gap:4px 26px;margin-left:auto;font-size:15px}
 .site-nav a{color:var(--ink-body);text-decoration:none;padding:10px 0;border-bottom:2px solid transparent}
 .site-nav a:hover{color:var(--ink)}
@@ -81,8 +82,6 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accent)}
 
 .site-foot{border-top:1px solid var(--hairline);color:var(--ink-body);font-size:14px}
 .site-foot .wrap-wide{display:flex;flex-wrap:wrap;align-items:center;gap:12px 28px;padding-top:28px;padding-bottom:32px}
-.site-foot .brand{gap:8px}
-.site-foot .brand img{width:24px;height:24px;top:-5px}
 .site-foot nav{display:flex;flex-wrap:wrap;gap:4px 20px;margin-left:auto}
 .site-foot a{color:var(--ink-body);text-decoration:none;padding:8px 0}
 .site-foot a:hover{color:var(--ink);text-decoration:underline}

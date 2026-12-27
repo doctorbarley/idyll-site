@@ -16,12 +16,13 @@ p{margin:0}
 .site-head{border-bottom:1px solid var(--hairline)}
 .site-head .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:22px}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none}
-/* The symbol beside the wordmark: a plain mark (/images/icon.png, transparent, #49392F), no tile.
-   Its ink fills the square image's width and 79% of its height. Header: wordmark 36px tall
-   (tokens.css), symbol 33px (ink 33x26), a touch smaller than the word; footer: wordmark 26px,
-   symbol 24px (ink 24x19). Raised so the symbol centres on the wordmark's letters (ascender to
-   baseline), not on the wordmark's box, which also holds the swash below. */
-.brand img{width:33px;height:33px;position:relative;top:-6.5px}
+/* The header and footer show the wordmark alone (Tim, Dec 26). The symbol image
+   (/images/icon.png) is still in the markup of every page, including the frozen copies, so it is
+   hidden here: display:none takes it out of the layout (no gap; the wordmark sits at the left
+   edge) and out of the accessibility tree. The deletion page's brand image is the wordmark itself
+   (.wordmark-img) and stays. The wordmark keeps its size (header 36px, footer 26px, tokens.css);
+   its SVG is cropped to the ink, so centring its box centres the letters and swash together. */
+.brand img:not(.wordmark-img){display:none}
 .pill{font-size:13px;font-weight:500;background:var(--accent-soft);color:var(--ink);padding:7px 14px;border-radius:999px;white-space:nowrap}
 
 .hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center;padding-block:28px 72px}
@@ -110,8 +111,6 @@ form.capture:has(#channel-text):not(:has(#channel-text:checked)):not(:has(#chann
 
 .site-foot{border-top:1px solid var(--hairline)}
 .site-foot .wrap{padding-block:28px;display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center;font-size:14px;color:var(--ink-body)}
-.site-foot .brand{gap:8px}
-.site-foot .brand img{width:24px;height:24px;top:-5px}
 .site-foot nav{display:flex;flex-wrap:wrap;gap:6px 18px;margin-left:auto}
 .site-foot nav a{color:var(--ink-body);text-decoration:none;padding-block:6px}
 .site-foot nav a:hover{color:var(--ink);text-decoration:underline}
