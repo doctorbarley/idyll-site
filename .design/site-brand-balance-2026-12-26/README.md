@@ -9,3 +9,5 @@ same state). after/: local, same pages and widths (375 and 1280 CSS px at device
 first-closeup.png and profile-closeup.png: the home headlines' "first." and "profile." at 2x.
 "first." looks the same before and after: ligatures were already off; the f's hood covers the i's
 dot in Fraunces SemiBold at this size whether or not a ligature is used.
+
+live/: the live site after 4d66505 and 567f96f, fetched fresh: home, /support/ and /waitlist/text-preview/ header and footer at 375 and 1280.
