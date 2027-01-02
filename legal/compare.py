@@ -99,6 +99,16 @@ EDITS = [
      "reminders about getting the app (three campaign texts maximum).",
      "If you opt in to NYC waitlist texts, we use your mobile number to send one automated sign-up "
      "confirmation, one automated NYC launch announcement and at most one automated download reminder."),
+    # Dec 17 passage B10, Tim's decisions (Jan 1, 2027).
+    (TERMS_DOCX, "replace", "Your precise device location is not displayed.",
+     "Your precise device location is not displayed. After joining, you can turn off location in iOS "
+     "Settings and still use Idyll. Discover then shows date spots near Midtown Manhattan by default."),
+    (PRIVACY_DOCX, "replace",
+     "turn off location access in iOS Settings; discovery will stop working but your account remains.",
+     "After joining, you can turn off location in iOS Settings and still use Idyll. Discover then shows "
+     "date spots near Midtown Manhattan by default."),
+    (PRIVACY_DOCX, "replace", "Yes, for discovery",
+     "Used to check the sign-up area. Optional for discovery after sign-up."),
 ]
 
 

@@ -11,7 +11,8 @@ build stops. Kinds:
   section_body   - everything between a numbered heading and the next
                    heading is replaced by plain paragraphs.
 
-Not applied (Tim, Jan 1): the attorney's age-check wording for Terms
+Left out (Tim, Jan 1): the Dec 17 maps paragraph (B10) and gender
+sentence (B9), which have no stated position. Not applied (Tim, Jan 1): the attorney's age-check wording for Terms
 sections 2 and 5 (for when the age check is live); the effective-date
 placeholders stay until Tim says to publish.
 """
@@ -63,4 +64,23 @@ EDITS = [
              "reminders about getting the app (three campaign texts maximum)."),
      "new": ("If you opt in to NYC waitlist texts, we use your mobile number to send one automated sign-up "
              "confirmation, one automated NYC launch announcement and at most one automated download reminder.")},
+
+    # 5-7. Dec 17 clarification, passage B10 (Tim's decisions, Jan 1, 2027).
+    # 5. Terms section 4: the location sentence at the end of the fourth
+    #    paragraph (the one about location), after edit 2 has set it.
+    {"doc": "terms", "kind": "replace", "label": "Terms section 4, B10 location sentence",
+     "old": "Your precise device location is not displayed.",
+     "new": ("Your precise device location is not displayed. After joining, you can turn off location in iOS "
+             "Settings and still use Idyll. Discover then shows date spots near Midtown Manhattan by default.")},
+
+    # 6. Privacy section 7: the conflicting statement, keeping "Location:".
+    {"doc": "privacy", "kind": "replace", "label": "Privacy section 7, B10 location sentence",
+     "old": "turn off location access in iOS Settings; discovery will stop working but your account remains.",
+     "new": ("After joining, you can turn off location in iOS Settings and still use Idyll. Discover then shows "
+             "date spots near Midtown Manhattan by default.")},
+
+    # 7. Privacy section 2 table, the Location row's "Required?" cell.
+    {"doc": "privacy", "kind": "replace", "label": "Privacy section 2, Location Required? cell",
+     "old": "Yes, for discovery",
+     "new": "Used to check the sign-up area. Optional for discovery after sign-up."},
 ]

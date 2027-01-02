@@ -67,6 +67,11 @@ SENTENCES = (
 )
 
 
+# 9. The published effective dates (Tim, Jan 1, 2027), typed here: the Word files keep their
+# placeholders, and the pages must carry these in their place.
+LEGAL_FILLS = ("[publication date]=January 1, 2027", "[insert date when published]=January 1, 2027")
+
+
 def read(rel, mode="r"):
     with open(os.path.join(ROOT, rel), mode, **({} if "b" in mode else {"encoding": "utf-8"})) as f:
         return f.read()
@@ -302,7 +307,8 @@ def main():
     # 9. Legal pages = Word text + Tim's edits, nothing else.
     source = os.environ.get("IDYLL_LEGAL_SOURCE", os.path.expanduser("~/Documents/Legal"))
     run = subprocess.run([sys.executable, "-I", os.path.join(ROOT, "legal", "compare.py"), "--local",
-                          "--source", source], capture_output=True, text=True, timeout=120)
+                          "--source", source] + [a for f in LEGAL_FILLS for a in ("--fill", f)],
+                         capture_output=True, text=True, timeout=120)
     result = (run.stdout.strip().splitlines() or ["no output"])[-1]
     ok(run.returncode == 0, "legal pages differ from the Word text plus the edits (run legal/compare.py --local): "
        + result + run.stderr[-300:])

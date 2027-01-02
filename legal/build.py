@@ -8,6 +8,8 @@ Draft build (placeholders kept, pages carry robots noindex):
 Publish build (fills both dates, drops noindex, freezes the archive):
     python3 -I legal/build.py --publish \
         --terms-date "December 10, 2026" --privacy-date "December 10, 2026"
+Add --keep-noindex to publish but keep robots noindex (the Jan 1, 2027
+publication, by Tim's decision).
 
 Waitlist build (only /waitlist/terms and /waitlist/privacy, from the
 attorney's two waitlist Word files; no noindex, no link changes):
@@ -566,6 +568,8 @@ def main():
     ap.add_argument("--publish", action="store_true")
     ap.add_argument("--terms-date")
     ap.add_argument("--privacy-date")
+    ap.add_argument("--keep-noindex", action="store_true",
+                    help="publish build that still carries robots noindex (Tim, Jan 1, 2027: for now)")
     ap.add_argument("--target", choices=("full", "waitlist"), default="full",
                     help="waitlist: build only /waitlist/terms and /waitlist/privacy")
     args = ap.parse_args()
@@ -574,7 +578,7 @@ def main():
         return
     if args.publish and not (args.terms_date and args.privacy_date):
         sys.exit("--publish needs --terms-date and --privacy-date")
-    robots = not args.publish
+    robots = not args.publish or args.keep_noindex
 
     manifest = os.path.join(ROOT, "legal", "manifest.txt")
     if manifest_frozen(manifest):

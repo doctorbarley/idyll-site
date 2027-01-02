@@ -4,7 +4,8 @@ is true, so the pages cannot go live by accident:
   - a date placeholder is still on a page:
       "[publication date]" (terms, terms/1.0)
       "[insert date when published]" (privacy)
-  - a legal page still carries robots noindex;
+  - a legal page still carries robots noindex (unless --noindex-ok: Tim,
+    Jan 1, 2027, published with noindex kept for now);
   - legal/manifest.txt is not frozen, or its checksum for terms/1.0
     does not match the file;
   - /terms and /terms/1.0 do not carry the same legal text while 1.0
@@ -108,7 +109,7 @@ def main():
         if ph in read(rel):
             failures.append("%s: placeholder %s is still present" % (rel, ph))
     for rel in LEGAL_PAGES:
-        if re.search(r'<meta name="robots" content="[^"]*noindex', read(rel)):
+        if "--noindex-ok" not in sys.argv[1:] and re.search(r'<meta name="robots" content="[^"]*noindex', read(rel)):
             failures.append("%s: robots noindex is still present" % rel)
 
     manifest = read("legal/manifest.txt")
@@ -129,7 +130,8 @@ def main():
         for f in failures:
             print("  - " + f)
         sys.exit(1)
-    print("Ready to publish: no placeholders, no noindex, archive checksum matches.")
+    print("Ready to publish: no placeholders, %s, archive checksum matches."
+          % ("noindex allowed (--noindex-ok)" if "--noindex-ok" in sys.argv[1:] else "no noindex"))
 
 
 if __name__ == "__main__":
