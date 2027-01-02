@@ -48,6 +48,26 @@ h1,h2,h3{font-variant-ligatures:none;font-feature-settings:"liga" 0,"clig" 0;tex
 .notice{background:var(--blush-panel);color:var(--ink);border-radius:var(--radius-well);padding:14px 18px;font-size:15px;line-height:1.5}
 .card{background:var(--cream-card);border:1px solid var(--hairline);border-radius:var(--radius-card);padding:28px}
 
+/* Legal pages (built by legal/build.py from the attorney's Word files) */
+.legal .prose h2{scroll-margin-top:24px}
+.legal .prose li{margin-bottom:8px}
+.legal .prose .notice{margin:0 0 24px}
+.legal .prose .notice strong{color:inherit}
+.legal .disclosure{background:var(--cream-card);border:1.5px solid var(--ink);border-radius:var(--radius-well);padding:18px 20px;margin:0 0 24px;font-size:18px;font-weight:700;line-height:1.4;color:var(--ink)}
+.legal .prose th{color:var(--ink);font-weight:600}
+.legal .prose thead th{border-top:0;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-body);font-weight:500}
+.legal .prose td p,.legal .prose th p{margin:0 0 6px}
+.legal .versions{border-top:1px solid var(--hairline);margin:48px 0 0;padding-top:20px;font-size:15px;color:var(--ink-body)}
+.legal .archive-note{margin:0 0 24px}
+@media (max-width:640px){
+  .legal .prose table.stack,.legal .prose table.stack tbody,.legal .prose table.stack tr,.legal .prose table.stack th,.legal .prose table.stack td{display:block;width:100%}
+  .legal .prose table.stack thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .legal .prose table.stack tr{background:var(--cream-card);border:1px solid var(--hairline);border-radius:var(--radius-well);padding:14px 16px;margin:0 0 12px}
+  .legal .prose table.stack th,.legal .prose table.stack td{border-top:0;padding:4px 0}
+  .legal .prose table.stack th[scope=row]{font-size:17px;padding-bottom:8px}
+  .legal .prose table.stack td::before{content:attr(data-label);display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-body);font-weight:500}
+}
+
 .doc-grid{display:grid;grid-template-columns:240px minmax(0,720px);gap:64px;align-items:start}
 .toc{position:sticky;top:24px;font-size:15px}
 .toc p{margin:0 0 10px}

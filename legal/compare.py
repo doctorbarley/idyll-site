@@ -55,6 +55,85 @@ LINKIFIED = {
     "reportaproblem.apple.com": "https://reportaproblem.apple.com/",
 }
 
+# Tim's instructed edits (Jan 1, 2027), typed here from his brief, not
+# imported from legal/edits.py, so a slip in one shows up against the
+# other. Applied to the Word side; each target must be found exactly
+# once. (docx, kind, target, new text). Kinds: "replace" a sentence;
+# "insert" new text and a space before an anchor; "section" replaces
+# every line between a numbered heading and the next heading with the
+# given paragraphs.
+TERMS_DOCX, PRIVACY_DOCX = "01_Idyll_Terms_of_Service.docx", "02_Idyll_Privacy_Policy.docx"
+EDITS = [
+    (TERMS_DOCX, "replace",
+     "If you separately opt in on joinidyll.com, Idyll Social LLC may send one automated NYC launch "
+     "announcement and up to two reminders to the mobile number you provide.",
+     "If you separately opt in on joinidyll.com, Idyll Social LLC may send up to three automated texts to "
+     "the mobile number you provide: one sign-up confirmation, one NYC launch announcement and at most one "
+     "reminder to download Idyll."),
+    (TERMS_DOCX, "section", "4. How the Service works", [
+        "At the NYC launch, New York and New Jersey residents can sign up when their device is within 80 km "
+        "(about 50 miles) of lower Manhattan. After joining, members can use Idyll while traveling. All date "
+        "spots must be at public venues in New York City's five boroughs. These rules also apply to Idyll+.",
+        "A host posts a venue, category and short description. The spot appears in discovery for up to 72 "
+        "hours. At its pending-request limit, it is hidden until the host responds. Requests remain pending "
+        "until the host responds or the spot expires. Accepting a request closes the spot to further requests.",
+        "Members initially see a limited profile preview. A reveal displays the host's full profile. Reveals "
+        "are limited and refill over time. Sending a join request lets the host see the requester's full "
+        "profile. Acceptance lets both members see each other's full profiles and opens private chat. "
+        "Section 2's age requirements apply. We may access reported messages as described in the Privacy "
+        "Policy and make disclosures required or permitted by law.",
+        "Discovery uses rounded device location, member preferences and the selected venue radius. That "
+        "radius controls which venues you browse. Other members see venue locations and approximate "
+        "distances. Your precise device location is not displayed.",
+        "Service areas may change. If you permanently move outside all areas we serve, email "
+        "support@joinidyll.com to end Idyll+. We will arrange a prorated refund for unused paid time from "
+        "the date you notify us and help stop future charges. We may change features subject to Sections 6 "
+        "and 16. We do not guarantee a meeting or any member's attendance, conduct or identity.",
+    ]),
+    (TERMS_DOCX, "insert", "We retain covered material",
+     "For Idyll+, we destroy this material and delete all electronic copies no later than 30 days after the "
+     "contract or the services under it end, whichever comes first, subject to the legally required "
+     "retention described below."),
+    (PRIVACY_DOCX, "replace",
+     "What we send: one automated text when Idyll is available in New York City and up to two automated "
+     "reminders about getting the app (three campaign texts maximum).",
+     "If you opt in to NYC waitlist texts, we use your mobile number to send one automated sign-up "
+     "confirmation, one automated NYC launch announcement and at most one automated download reminder."),
+]
+
+
+def apply_edits(docx, word):
+    """The Word model with Tim's edits applied. Returns (model, notes, ok)."""
+    lines = list(word["lines"])
+    bold_at, links_at = list(word["bold_at"]), list(word["links_at"])
+    notes, ok = [], True
+    for doc, kind, target, new in (e for e in EDITS if e[0] == docx):
+        if kind in ("replace", "insert"):
+            found = sum(l.count(target) for l in lines)
+            repl = new if kind == "replace" else new + " " + target
+            lines = [l.replace(target, repl) for l in lines]
+            notes.append("%s %r: found %d time(s) (expected 1)" % (kind, target[:48] + "...", found))
+            ok &= found == 1
+        else:
+            starts = [i for i, l in enumerate(lines) if l == target and l in word["headings"]]
+            notes.append("section %r: heading found %d time(s) (expected 1)" % (target, len(starts)))
+            if len(starts) != 1:
+                ok = False
+                continue
+            a = starts[0] + 1
+            b = next((i for i in range(a, len(lines)) if lines[i] in word["headings"]), len(lines))
+            notes.append("  %d Word lines replaced by %d paragraphs; %d bold phrase(s) and %d link(s) in them go"
+                         % (b - a, len(new), sum(a <= i < b for i, _ in bold_at),
+                            sum(a <= i < b for i, _ in links_at)))
+            shift = len(new) - (b - a)
+            move = lambda pairs: [(i if i < a else i + shift, x) for i, x in pairs if not a <= i < b]
+            bold_at, links_at = move(bold_at), move(links_at)
+            lines = lines[:a] + list(new) + lines[b:]
+    out = dict(word)
+    out.update(lines=lines, bold=[x for _, x in bold_at], links=sorted(x for _, x in links_at))
+    return out, notes, ok
+
+
 WAITLIST_PAGES = [
     ("/waitlist/terms/", "Idyll_NYC_Waitlist_Terms.docx"),
     ("/waitlist/privacy/", "Idyll_NYC_Waitlist_Privacy_Policy.docx"),
@@ -119,6 +198,7 @@ def word_model(path, approved=True):
         fmt[n.get(W + "numId")] = (lvl.find(W + "numFmt").get(W + "val"), lvl.find(W + "lvlText").get(W + "val"))
 
     lines, bold, links, headings, tables = [], [], [], [], []
+    bold_at, links_at = [], []
     counters = {}
 
     def runs(p):
@@ -154,6 +234,14 @@ def word_model(path, approved=True):
         text = "".join(t for t, _, _ in rs)
         if not text.strip():
             return None
+        idx = len(lines)
+        nb, nl = len(bold), len(links)
+        line = collect_marks(style, num, rs, text)
+        bold_at.extend([idx] * (len(bold) - nb))
+        links_at.extend([idx] * (len(links) - nl))
+        return line
+
+    def collect_marks(style, num, rs, text):
         # Bold phrases: runs bold in their own right (not by paragraph
         # style); a notice paragraph counts as one bold phrase.
         if style in NOTICE_STYLES:
@@ -211,7 +299,8 @@ def word_model(path, approved=True):
     # Approved: a full stop at the end of an email link's text sits outside it.
     if approved:
         links = [(t[:-1], h) if h.startswith("mailto:") and t.endswith(".") else (t, h) for t, h in links]
-    return {"lines": lines, "bold": bold, "links": sorted(links), "headings": headings, "tables": tables}
+    return {"lines": lines, "bold": bold, "links": sorted(links), "headings": headings, "tables": tables,
+            "bold_at": list(zip(bold_at, bold)), "links_at": list(zip(links_at, links))}
 
 
 # ----------------------------------------------------------------- page side
@@ -302,8 +391,12 @@ class LegalText(html.parser.HTMLParser):
 
 
 def page_model(url, scope="markers"):
-    with urllib.request.urlopen(url) as r:
-        body = r.read().decode("utf-8")
+    if url.startswith("file:"):
+        with open(url[len("file:"):], encoding="utf-8") as f:
+            body = f.read()
+    else:
+        with urllib.request.urlopen(url) as r:
+            body = r.read().decode("utf-8")
     p = LegalText(scope)
     p.feed(body)
     return {"lines": p.lines, "bold": p.bold, "links": sorted(p.links), "headings": p.headings, "tables": p.tables}
@@ -367,7 +460,14 @@ def main():
     ap.add_argument("--source", default=os.path.expanduser("~/Documents/Legal"))
     ap.add_argument("--fill", action="append", default=[], help="placeholder=value expected on the page")
     ap.add_argument("--target", choices=("full", "waitlist"), default="full")
+    ap.add_argument("--local", action="store_true",
+                    help="read the built pages from this repo instead of --base (no server needed)")
     args = ap.parse_args()
+    if args.local:
+        args.base = "file:" + os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    if not os.path.isdir(args.source):
+        print("Word files not found in %s (pass --source)" % args.source)
+        sys.exit(1)
     if args.target == "waitlist":
         waitlist(args)
     fills = [f.split("=", 1) for f in args.fill]
@@ -375,14 +475,18 @@ def main():
     ok = True
     for path, docx in PAGES:
         word = word_model(os.path.join(args.source, docx))
+        word, notes, edits_ok = apply_edits(docx, word)
+        ok &= edits_ok
         for k in ("lines",):
             word[k] = [l for l in word[k]]
             for ph, val in fills:
                 word[k] = [l.replace(ph, val) for l in word[k]]
-        page = page_model(args.base.rstrip("/") + path)
+        page = page_model(args.base.rstrip("/") + path + ("index.html" if args.base.startswith("file:") else ""))
         wc_word = sum(len(l.split()) for l in word["lines"])
         wc_page = sum(len(l.split()) for l in page["lines"])
-        print("%s (%s): words word=%d page=%d" % (path, docx, wc_word, wc_page))
+        print("%s (%s): words word+edits=%d page=%d" % (path, docx, wc_word, wc_page))
+        for n in notes:
+            print("  edit " + n)
         ok &= report(path, word["lines"], page["lines"], "text")
         ok &= report(path, word["bold"], page["bold"], "bold phrases (%d)" % len(word["bold"]))
         ok &= report(path, ["%s -> %s" % l for l in word["links"]], ["%s -> %s" % l for l in page["links"]],

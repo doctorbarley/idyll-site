@@ -24,11 +24,16 @@
   8. Provider marks in images: the one allowed mark is the Apple Maps attribution MapKit draws
      on Apple's own map in images/discover.webp (pinned by sha256; Tim, 2026-12-26). No other
      image may show a provider mark, and checks 6 and 7 still apply to every file.
+  9. The legal pages (/terms, /terms/1.0, /privacy, /safety) carry the attorney's Word text plus
+     exactly Tim's instructed edits and nothing else: runs legal/compare.py --local, which reads
+     the Word files from ~/Documents/Legal (never in this repo; override with IDYLL_LEGAL_SOURCE)
+     and fails if they are missing.
 """
 import hashlib
 import html.parser
 import os
 import re
+import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -293,6 +298,15 @@ def main():
                % (rel, actual))
     ok(len(PROVIDER_MARK_IMAGES) == 1, "only the Discover map screenshot may show a provider mark")
     print("8. provider marks in images: %d allowed (%s)" % (len(PROVIDER_MARK_IMAGES), MAP_ATTRIBUTION))
+
+    # 9. Legal pages = Word text + Tim's edits, nothing else.
+    source = os.environ.get("IDYLL_LEGAL_SOURCE", os.path.expanduser("~/Documents/Legal"))
+    run = subprocess.run([sys.executable, "-I", os.path.join(ROOT, "legal", "compare.py"), "--local",
+                          "--source", source], capture_output=True, text=True, timeout=120)
+    result = (run.stdout.strip().splitlines() or ["no output"])[-1]
+    ok(run.returncode == 0, "legal pages differ from the Word text plus the edits (run legal/compare.py --local): "
+       + result + run.stderr[-300:])
+    print("9. legal pages against the Word files: %s" % result)
 
     if failures:
         print("FAILED")

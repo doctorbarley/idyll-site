@@ -21,6 +21,9 @@ none of which alter a word:
   - a full stop at the end of an email link's text moves outside it;
   - the plain addresses joinidyll.com/safety, joinidyll.com/terms and
     reportaproblem.apple.com become links.
+The only changes to the words are Tim's instructed edits in
+legal/edits.py (Jan 1, 2027); each target must be found exactly once or
+the build stops.
 Word's page header and footer are not used.
 The waitlist target makes none of those changes: every word, bold run and
 link is kept exactly as in the Word file.
@@ -33,6 +36,9 @@ import re
 import sys
 import zipfile
 import xml.etree.ElementTree as ET
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from edits import EDITS  # noqa: E402
 
 W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 R = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}"
@@ -278,6 +284,57 @@ def parse(path, approved_changes=True):
     return title, detail, blocks
 
 
+# ------------------------------------------------------------ Tim's edits
+
+def seg_lists(blocks):
+    """Every inline run list in the document, in order."""
+    for b in blocks:
+        if b["kind"] in ("para", "notice"):
+            yield b["segs"]
+        elif b["kind"] == "bullets":
+            yield from b["items"]
+        elif b["kind"] == "table":
+            for r in b["rows"]:
+                for c in r["cells"]:
+                    yield from c["paras"]
+
+
+def replace_once(blocks, old, new, label, within=None):
+    """Replaces the one occurrence of `old` in the document. It must sit
+    inside a single run (no bold or link change across it)."""
+    hits = [s for s in seg_lists(blocks) if (within is None or within in plain(s))
+            for _ in range(plain(s).count(old))]
+    everywhere = sum(plain(s).count(old) for s in seg_lists(blocks))
+    if len(hits) != 1 or everywhere != 1:
+        sys.exit("edit %r: target found %d times (expected exactly once); nothing built" % (label, everywhere))
+    segs = hits[0]
+    for i, (t, b, h) in enumerate(segs):
+        if old in t:
+            segs[i] = (t.replace(old, new), b, h)
+            return
+    sys.exit("edit %r: target crosses a bold or link boundary; nothing built" % label)
+
+
+def apply_edits(key, blocks):
+    for e in (e for e in EDITS if e["doc"] == key):
+        if e["kind"] == "replace":
+            replace_once(blocks, e["old"], e["new"], e["label"])
+        elif e["kind"] == "insert_before":
+            replace_once(blocks, e["anchor"], e["new"] + " " + e["anchor"], e["label"], within=e["within"])
+        elif e["kind"] == "section_body":
+            starts = [i for i, b in enumerate(blocks) if b["kind"] == "heading"
+                      and b["number"] == e["section"] and b["text"] == e["heading"]]
+            if len(starts) != 1:
+                sys.exit("edit %r: heading found %d times (expected exactly once); nothing built"
+                         % (e["label"], len(starts)))
+            start = starts[0] + 1
+            end = next((i for i in range(start, len(blocks)) if blocks[i]["kind"] == "heading"), len(blocks))
+            blocks[start:end] = [{"kind": "para", "segs": [(p, False, None)]} for p in e["paragraphs"]]
+        else:
+            sys.exit("edit %r: unknown kind %r" % (e["label"], e["kind"]))
+    return blocks
+
+
 # ------------------------------------------------------------------- render
 
 def slug(text):
@@ -375,15 +432,15 @@ def render_toc(blocks):
 
 HEAD = ('<!doctype html><html lang="en"><head><title>{title}</title><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">{robots}'
-        '<link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32.png">'
-        '<link rel="apple-touch-icon" href="/images/apple-touch-icon.png">'
-        '<link rel="stylesheet" href="/fonts/fonts.css"><link rel="stylesheet" href="/styles.css?v=4">'
+        '<link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32.png?v=2">'
+        '<link rel="apple-touch-icon" href="/images/apple-touch-icon.png?v=2">'
+        '<link rel="stylesheet" href="/fonts/fonts.css"><link rel="stylesheet" href="/styles.css?v=8">'
         '<style>html{{scroll-behavior:smooth}}@media (prefers-reduced-motion:reduce){{html{{scroll-behavior:auto}}}}</style>'
         '</head><body>')
 
 NAV_ITEMS = [("/safety", "Safety"), ("/support", "Support"), ("/privacy", "Privacy"), ("/terms", "Terms")]
 
-FOOT = ('<footer class="site-foot"><div class="wrap-wide"><a class="brand" href="/"><img src="/images/icon.png" width="24" height="24" alt="">'
+FOOT = ('<footer class="site-foot"><div class="wrap-wide"><a class="brand" href="/"><img src="/images/icon.png?v=2" width="24" height="24" alt="">'
         '<span class="wordmark">idyll</span></a><span>© 2026 Idyll Social LLC · Sugar Land, Texas · '
         '<a href="mailto:support@joinidyll.com">support@joinidyll.com</a></span><nav aria-label="Footer">'
         '<a href="/safety">Safety</a><a href="/privacy">Privacy Policy</a><a href="/terms">Terms of Service</a>'
@@ -393,7 +450,7 @@ FOOT = ('<footer class="site-foot"><div class="wrap-wide"><a class="brand" href=
 def header(current):
     links = "".join('<a href="%s"%s>%s</a>' % (h, ' aria-current="page"' if h == current else "", t)
                     for h, t in NAV_ITEMS)
-    return ('<header class="site-head"><div class="wrap-wide"><a class="brand" href="/"><img src="/images/icon.png" '
+    return ('<header class="site-head"><div class="wrap-wide"><a class="brand" href="/"><img src="/images/icon.png?v=2" '
             'width="32" height="32" alt=""><span class="wordmark">idyll</span></a><nav class="site-nav" '
             'aria-label="Main">%s</nav></div></header>' % links)
 
@@ -523,7 +580,10 @@ def main():
     if manifest_frozen(manifest):
         sys.exit("legal/manifest.txt is frozen: terms/%s is a published archive and must not be rebuilt." % TERMS_VERSION)
 
-    parsed = {k: parse(os.path.join(args.source, v)) for k, v in DOCS.items()}
+    parsed = {}
+    for k, v in DOCS.items():
+        title, detail, blocks = parse(os.path.join(args.source, v))
+        parsed[k] = (title, detail, apply_edits(k, blocks))
 
     def fill(key, detail):
         date = {"terms": args.terms_date, "privacy": args.privacy_date}.get(key)
