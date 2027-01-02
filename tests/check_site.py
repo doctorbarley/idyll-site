@@ -28,6 +28,10 @@
      exactly Tim's instructed edits and nothing else: runs legal/compare.py --local, which reads
      the Word files from ~/Documents/Legal (never in this repo; override with IDYLL_LEGAL_SOURCE)
      and fails if they are missing.
+ 10. Icons: every HTML page the site serves, except the frozen legal/sms/ copies and the text
+     sign-up preview, links exactly the current icon set (the home page's: favicon-32.png and
+     apple-touch-icon.png at ?v=3) and no other icon or manifest link; legal/build.py's two
+     page templates carry the same set.
 """
 import hashlib
 import html.parser
@@ -70,6 +74,13 @@ SENTENCES = (
 # 9. The published effective dates (Tim, Jan 1, 2027), typed here: the Word files keep their
 # placeholders, and the pages must carry these in their place.
 LEGAL_FILLS = ("[publication date]=January 1, 2027", "[insert date when published]=January 1, 2027")
+
+
+# 10. The current icon links (the interlaced symbol, Dec 26; ?v=3 from Jan 1, 2027 so browsers
+# that cached the two-hearts icon fetch again). Typed here, not read from the home page.
+ICON_LINKS = ('<link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32.png?v=3">',
+              '<link rel="apple-touch-icon" href="/images/apple-touch-icon.png?v=3">')
+ICON_FROZEN = ("legal/sms/", "waitlist/text-preview/")
 
 
 def read(rel, mode="r"):
@@ -313,6 +324,24 @@ def main():
     ok(run.returncode == 0, "legal pages differ from the Word text plus the edits (run legal/compare.py --local): "
        + result + run.stderr[-300:])
     print("9. legal pages against the Word files: %s" % result)
+
+    # 10. Icon links on every served page except the frozen items.
+    rules = private_rules()
+    pages = []
+    for dirpath, dirnames, filenames in os.walk(ROOT):
+        dirnames[:] = [d for d in dirnames if d != ".git"]
+        for fn in filenames:
+            rel = os.path.relpath(os.path.join(dirpath, fn), ROOT)
+            if fn.endswith(".html") and reachable(rel, rules) and not rel.startswith(ICON_FROZEN):
+                pages.append(rel)
+    icon_rel = re.compile(r'<link\b[^>]*\brel="[^"]*(icon|manifest)[^"]*"[^>]*>', re.I)
+    for rel in sorted(pages):
+        found = [m.group(0) for m in icon_rel.finditer(read(rel))]
+        ok(sorted(found) == sorted(ICON_LINKS), "%s icon links are %s, not the current set" % (rel, found or "missing"))
+    build = read("legal/build.py")
+    ok(build.count(ICON_LINKS[0]) == 2 and build.count(ICON_LINKS[1]) == 2,
+       "legal/build.py's page templates do not both carry the current icon links")
+    print("10. icon links: %d pages carry the current set (frozen items not checked)" % len(pages))
 
     if failures:
         print("FAILED")
