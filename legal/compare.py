@@ -429,7 +429,7 @@ def words(lines):
 def waitlist(args):
     ok = True
     for path, docx in WAITLIST_PAGES:
-        url = args.base.rstrip("/") + path
+        url = args.base.rstrip("/") + path + ("index.html" if args.base.startswith("file:") else "")
         word = word_model(os.path.join(args.source, docx), approved=False)
         legal = page_model(url, "markers")
         whole = page_model(url, "main")
